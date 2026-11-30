@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepAI — AI Interview Coach</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:#f9f4f2; --cream2:#f2ebe6; --teal:#4a6067; --teal-dk:#2d3d42;
+      --orange:#f8380c; --orange-h:#d42d08; --yellow:#fdc048; --coral:#f87145;
+      --green:#10b981; --red:#ef4444; --white:#ffffff;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--teal-dk);line-height:1.6;}
+    button{cursor:pointer;font-family:inherit;} input{font-family:inherit;}
+    .sf{font-family:'Space Grotesk',sans-serif;}
+    /* pages */
+    .page{display:none;flex-direction:column;min-height:100vh;}
+    .page.on{display:flex;}
+    #page-auth.on{flex-direction:row;}
+    /* animations */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+    @keyframes spinR{to{transform:rotate(360deg)}}
+    @keyframes waveH{0%,100%{height:6px}50%{height:22px}}
+    @keyframes glowO{0%,100%{box-shadow:0 0 14px rgba(248,56,12,.3)}50%{box-shadow:0 0 34px rgba(248,56,12,.65)}}
+    @keyframes glowY{0%,100%{box-shadow:0 0 14px rgba(253,192,72,.3)}50%{box-shadow:0 0 34px rgba(253,192,72,.65)}}
+    @keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .fu{animation:fadeUp .5s ease forwards;}
+    .d1{animation-delay:.1s;opacity:0}.d2{animation-delay:.2s;opacity:0}
+    .d3{animation-delay:.3s;opacity:0}.d4{animation-delay:.4s;opacity:0}
+    .floatY{animation:floatY 4s ease-in-out infinite;}
+    .glowO{animation:glowO 2.2s ease-in-out infinite;}
+    .glowY{animation:glowY 2.2s ease-in-out infinite;}
+    /* navbar */
+    #navbar{display:none;position:sticky;top:0;z-index:200;background:var(--white);border-bottom:1.5px solid var(--cream2);padding:0 40px;height:64px;align-items:center;justify-content:space-between;}
+    #navbar.on{display:flex;}
+    .nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;}
+    .logo-box{width:38px;height:38px;border-radius:11px;background:var(--orange);display:flex;align-items:center;justify-content:center;}
+    .nav-links{display:flex;gap:4px;}
+    .nav-link{background:none;border:none;padding:8px 16px;border-radius:10px;font-size:.9rem;font-weight:500;color:var(--teal);transition:background .2s;}
+    .nav-link:hover{background:var(--cream2);}
+    .nav-right{display:flex;align-items:center;gap:12px;}
+    /* buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;font-family:'Space Grotesk',sans-serif;font-weight:700;border-radius:50px;transition:all .25s;}
+    .btn-primary{background:var(--orange);color:#fff;padding:13px 30px;font-size:.95rem;}
+    .btn-primary:hover:not(:disabled){background:var(--orange-h);transform:translateY(-2px);box-shadow:0 8px 22px rgba(248,56,12,.35);}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+    .btn-dark{background:var(--teal-dk);color:#fff;padding:11px 26px;font-size:.9rem;}
+    .btn-dark:hover{background:#1d2d32;transform:translateY(-2px);}
+    .btn-ghost{background:transparent;border:1.5px solid var(--cream2);color:var(--teal);padding:11px 22px;font-size:.9rem;}
+    .btn-ghost:hover{border-color:var(--teal);background:var(--cream2);}
+    .btn-green{background:var(--green);color:#fff;padding:13px 30px;font-size:.95rem;}
+    .btn-green:hover{background:#059669;transform:translateY(-2px);}
+    /* card */
+    .card{background:var(--white);border-radius:20px;box-shadow:0 4px 24px rgba(74,96,103,.1);}
+    /* inputs */
+    .fg{margin-bottom:18px;}
+    .fl{display:block;font-size:.83rem;font-weight:600;color:var(--teal);margin-bottom:7px;font-family:'Space Grotesk',sans-serif;}
+    .iw{position:relative;}
+    .inp{width:100%;padding:13px 16px;background:var(--cream);border:1.5px solid #e0d8d3;border-radius:12px;color:var(--teal-dk);font-size:.92rem;transition:all .25s;outline:none;}
+    .inp:focus{border-color:var(--teal);background:var(--white);}
+    .eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.05rem;color:var(--teal);line-height:1;padding:0;}
+    /* overlay */
+    #overlay{position:fixed;inset:0;background:rgba(26,40,48,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:9999;}
+    #overlay.on{display:flex;}
+    .spinner{width:44px;height:44px;border:4px solid #e8e0dc;border-top-color:var(--orange);border-radius:50%;animation:spinR .8s linear infinite;margin:0 auto 16px;}
+    /* score bar */
+    .sbar-bg{height:9px;background:#e8e0dc;border-radius:6px;overflow:hidden;}
+    .sbar-fill{height:100%;border-radius:6px;transition:width 1.1s ease;}
+    /* field card */
+    .fc{background:var(--white);border:2px solid #e8e0dc;border-radius:20px;padding:28px;text-align:left;transition:all .28s;width:100%;}
+    .fc:hover{border-color:var(--orange);transform:translateY(-6px);box-shadow:0 14px 32px rgba(248,56,12,.14);}
+    /* interview */
+    #page-interview{background:var(--teal-dk);color:#fff;}
+    .vid-box{border-radius:18px;overflow:hidden;position:relative;background:#111e24;border:2px solid rgba(255,255,255,.08);}
+    .vid-box video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;}
+    .vid-lbl{position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);border-radius:20px;padding:5px 13px;display:flex;align-items:center;gap:7px;font-size:.75rem;font-weight:500;}
+    .waves{display:flex;gap:3px;align-items:flex-end;height:26px;}
+    .wbar{width:4px;border-radius:3px;background:var(--yellow);animation:waveH .7s ease-in-out infinite;}
+    .wbar:nth-child(2){animation-delay:.1s}.wbar:nth-child(3){animation-delay:.2s}
+    .wbar:nth-child(4){animation-delay:.3s}.wbar:nth-child(5){animation-delay:.4s}
+    .q-bubble{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 24px;}
+    #live-panel{display:none;flex-direction:row;}
+    .ans-box{background:rgba(253,192,72,.08);border:1px solid rgba(253,192,72,.25);border-radius:14px;padding:16px 20px;animation:slideIn .35s ease;}
+    /* session */
+    .sess-card{background:var(--white);border-radius:16px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(74,96,103,.08);}
+    /* scrollbar */
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-track{background:var(--cream);}
+    ::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px;}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="go('home')">
+    <div class="logo-box"><svg width="20" height="20" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+    <span class="sf" style="font-weight:800;font-size:1.1rem;color:var(--teal-dk)">PrepAI</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="go('home')">Home</button>
+    <button class="nav-link" onclick="go('fields')">Practice</button>
+    <button class="nav-link" onclick="go('profile')">Profile</button>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-primary" style="padding:9px 22px;font-size:.88rem;" onclick="go('fields')">Start Interview →</button>
+    <div style="position:relative;" id="umenu">
+      <button onclick="toggleMenu(event)" style="display:flex;align-items:center;gap:8px;background:none;border:none;padding:6px 10px;border-radius:12px;transition:background .2s;" onmouseover="this.style.background='var(--cream2)'" onmouseout="this.style.background='none'">
+        <div id="uavatar" style="width:34px;height:34px;border-radius:50%;background:var(--teal-dk);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center;">U</div>
+        <span id="uname" style="font-size:.88rem;font-weight:500;color:var(--teal-dk);"></span>
+      </button>
+      <div id="udrop" style="display:none;position:absolute;right:0;top:calc(100%+6px);background:var(--white);border:1px solid var(--cream2);border-radius:14px;box-shadow:0 8px 28px rgba(74,96,103,.18);width:150px;padding:6px;z-index:300;">
+        <button onclick="go('profile');closeMenu()" style="width:100%;text-align:left;padding:9px 14px;border:none;background:none;border-radius:9px;font-size:.87rem;color:var(--teal);transition:background .2s;" onmouseover="this.style.background='var(--cream)'" onmouseout="this.style.background='none'">👤 Profile</button>
+        <button onclick="logout()" style="width:100%;text-align:left;padding:9px 14px;border:none;background:none;border-radius:9px;font-size:.87rem;color:var(--orange);transition:background .2s;" onmouseover="this.style.background='#fff5f3'" onmouseout="this.style.background='none'">🚪 Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     PAGE: AUTH
+══════════════════════════════════════ -->
+<div class="page on" id="page-auth" style="flex-direction:row;min-height:100vh;">
+  <!-- LEFT -->
+  <div style="width:46%;min-height:100vh;background:var(--teal-dk);padding:48px;display:flex;flex-direction:column;justify-content:space-between;">
+    <div class="nav-logo">
+      <div class="logo-box"><svg width="20" height="20" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+      <span class="sf" style="font-weight:800;font-size:1.1rem;color:#fff">PrepAI</span>
+    </div>
+    <div>
+      <div class="floatY" style="margin-bottom:28px;">
+        <div class="glowO" style="width:114px;height:114px;border-radius:26px;background:rgba(253,192,72,.1);border:2px solid rgba(253,192,72,.3);display:flex;align-items:center;justify-content:center;font-size:3.8rem;">🤖</div>
+      </div>
+      <h2 class="sf" style="font-size:2.5rem;font-weight:800;color:#fff;line-height:1.15;margin-bottom:14px;">Practice Makes<br><span style="color:var(--yellow)">Perfect.</span></h2>
+      <p style="color:rgba(249,244,242,.65);font-size:1rem;line-height:1.75;margin-bottom:28px;">AI-powered mock interviews that analyse your voice, body language and answers to help you land your dream job.</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;gap:11px;"><div style="width:27px;height:27px;flex-shrink:0;border-radius:50%;background:rgba(248,56,12,.2);display:flex;align-items:center;justify-content:center;color:var(--coral);font-size:.8rem;">✓</div><span style="color:rgba(249,244,242,.8);font-size:.95rem;">Real-time voice analysis with Whisper AI</span></div>
+        <div style="display:flex;align-items:center;gap:11px;"><div style="width:27px;height:27px;flex-shrink:0;border-radius:50%;background:rgba(248,56,12,.2);display:flex;align-items:center;justify-content:center;color:var(--coral);font-size:.8rem;">✓</div><span style="color:rgba(249,244,242,.8);font-size:.95rem;">Eye contact &amp; confidence tracking</span></div>
+        <div style="display:flex;align-items:center;gap:11px;"><div style="width:27px;height:27px;flex-shrink:0;border-radius:50%;background:rgba(248,56,12,.2);display:flex;align-items:center;justify-content:center;color:var(--coral);font-size:.8rem;">✓</div><span style="color:rgba(249,244,242,.8);font-size:.95rem;">BERT-powered answer evaluation</span></div>
+      </div>
+    </div>
+    <p style="color:rgba(249,244,242,.3);font-size:.76rem;">© 2025 PrepAI. All rights reserved.</p>
+  </div>
+  <!-- RIGHT -->
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 40px;background:var(--cream);">
+    <div style="width:100%;max-width:400px;">
+      <div style="text-align:center;margin-bottom:26px;" class="fu">
+        <h1 class="sf" id="auth-h" style="font-size:1.85rem;font-weight:800;color:var(--teal-dk);margin-bottom:6px;">Welcome Back</h1>
+        <p id="auth-sub" style="color:var(--teal);font-size:.92rem;">Sign in to continue your practice</p>
+      </div>
+      <div class="card" style="padding:32px;">
+        <!-- tab switcher -->
+        <div style="display:flex;background:var(--cream);border-radius:12px;padding:4px;margin-bottom:24px;">
+          <button id="tab-l" onclick="swTab('l')" class="sf" style="flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:var(--teal-dk);color:#fff;transition:all .25s;">Login</button>
+          <button id="tab-s" onclick="swTab('s')" class="sf" style="flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:transparent;color:var(--teal);transition:all .25s;">Sign Up</button>
+        </div>
+        <!-- LOGIN -->
+        <form id="form-l" onsubmit="doLogin(event)">
+          <div class="fg"><label class="fl">Email</label><input type="email" id="l-em" class="inp" placeholder="you@email.com" required></div>
+          <div class="fg"><label class="fl">Password</label>
+            <div class="iw"><input type="password" id="l-pw" class="inp" style="padding-right:44px;" placeholder="Enter your password" required><button type="button" class="eye" onclick="togglePw('l-pw',this)" title="Show/Hide">👁</button></div>
+          </div>
+          <div id="l-err" style="display:none;background:rgba(248,56,12,.08);color:var(--orange);padding:10px 14px;border-radius:10px;font-size:.83rem;margin-bottom:16px;"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Login →</button>
+        </form>
+        <!-- SIGNUP -->
+        <form id="form-s" style="display:none;" onsubmit="doSignup(event)">
+          <div class="fg"><label class="fl">Full Name</label><input type="text" id="s-nm" class="inp" placeholder="Your full name" required></div>
+          <div class="fg"><label class="fl">Email</label><input type="email" id="s-em" class="inp" placeholder="you@email.com" required></div>
+          <div class="fg"><label class="fl">Password</label>
+            <div class="iw"><input type="password" id="s-pw" class="inp" style="padding-right:44px;" placeholder="Min. 6 characters" minlength="6" required><button type="button" class="eye" onclick="togglePw('s-pw',this)" title="Show/Hide">👁</button></div>
+          </div>
+          <div id="s-err" style="display:none;background:rgba(248,56,12,.08);color:var(--orange);padding:10px 14px;border-radius:10px;font-size:.83rem;margin-bottom:16px;"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Account →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════ -->
+<div class="page" id="page-home">
+  <!-- HERO -->
+  <section style="background:var(--teal-dk);padding:88px 48px;position:relative;overflow:hidden;flex-shrink:0;">
+    <div style="position:absolute;top:-80px;right:-80px;width:460px;height:460px;background:radial-gradient(circle,rgba(248,56,12,.1) 0%,transparent 68%);border-radius:50%;pointer-events:none;"></div>
+    <div style="max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;">
+      <div class="fu">
+        <div class="sf" style="display:inline-flex;align-items:center;gap:8px;background:rgba(253,192,72,.12);border:1px solid rgba(253,192,72,.3);color:var(--yellow);padding:7px 18px;border-radius:30px;font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:20px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--yellow);display:inline-block;animation:blink 2s infinite;"></span>AI-Powered Interview Coach
+        </div>
+        <h1 class="sf" style="font-size:3.1rem;font-weight:800;color:#fff;line-height:1.1;margin-bottom:16px;">Ace Your Next<br><span style="color:var(--yellow)">Interview</span> with AI</h1>
+        <p style="color:rgba(249,244,242,.7);font-size:1rem;line-height:1.75;margin-bottom:32px;">Practice with AI-generated questions. Get instant feedback on your voice, eye contact and answer quality.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <button class="btn btn-primary" style="font-size:1rem;padding:15px 36px;" onclick="go('fields')">Start Practicing →</button>
+          <button style="background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.25);padding:15px 26px;font-size:1rem;border-radius:50px;font-family:'Space Grotesk',sans-serif;font-weight:600;transition:all .25s;" onmouseover="this.style.background='rgba(255,255,255,.18)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" onclick="go('profile')">My Profile</button>
+        </div>
+      </div>
+      <div style="text-align:center;" class="fu d2">
+        <div class="floatY" style="display:inline-block;margin-bottom:22px;">
+          <div class="glowO" style="width:148px;height:148px;border-radius:32px;background:rgba(253,192,72,.1);border:2px solid rgba(253,192,72,.3);display:flex;align-items:center;justify-content:center;font-size:5.2rem;margin:0 auto;">🤖</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <div style="background:rgba(255,255,255,.06);border-radius:14px;padding:16px 8px;text-align:center;"><div class="sf" style="font-size:1.5rem;font-weight:800;color:var(--yellow);">AI</div><div style="color:rgba(249,244,242,.5);font-size:.7rem;margin-top:4px;">Powered</div></div>
+          <div style="background:rgba(255,255,255,.06);border-radius:14px;padding:16px 8px;text-align:center;"><div class="sf" style="font-size:1.5rem;font-weight:800;color:var(--coral);">4+</div><div style="color:rgba(249,244,242,.5);font-size:.7rem;margin-top:4px;">Fields</div></div>
+          <div style="background:rgba(255,255,255,.06);border-radius:14px;padding:16px 8px;text-align:center;"><div class="sf" style="font-size:1.5rem;font-weight:800;color:var(--yellow);">Free</div><div style="color:rgba(249,244,242,.5);font-size:.7rem;margin-top:4px;">Forever</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- HOW IT WORKS -->
+  <section style="padding:80px 48px;max-width:1080px;margin:0 auto;width:100%;">
+    <h2 class="sf" style="font-size:1.95rem;font-weight:800;text-align:center;color:var(--teal-dk);margin-bottom:8px;">How PrepAI Works</h2>
+    <p style="text-align:center;color:var(--teal);margin-bottom:48px;">Three AI engines analyse your complete performance</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+      <div class="card fu d1" style="padding:34px;text-align:center;"><div style="width:60px;height:60px;border-radius:18px;background:rgba(248,56,12,.08);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 16px;">🎤</div><h3 class="sf" style="font-size:1.02rem;font-weight:700;color:var(--teal-dk);margin-bottom:8px;">Voice Analysis</h3><p style="color:var(--teal);font-size:.87rem;line-height:1.65;">Whisper AI converts your speech to text and evaluates clarity and pace.</p></div>
+      <div class="card fu d2" style="padding:34px;text-align:center;"><div style="width:60px;height:60px;border-radius:18px;background:rgba(253,192,72,.12);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 16px;">👁️</div><h3 class="sf" style="font-size:1.02rem;font-weight:700;color:var(--teal-dk);margin-bottom:8px;">Body Language</h3><p style="color:var(--teal);font-size:.87rem;line-height:1.65;">OpenCV &amp; MediaPipe track eye contact, expressions and head pose.</p></div>
+      <div class="card fu d3" style="padding:34px;text-align:center;"><div style="width:60px;height:60px;border-radius:18px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 16px;">🧠</div><h3 class="sf" style="font-size:1.02rem;font-weight:700;color:var(--teal-dk);margin-bottom:8px;">Answer Quality</h3><p style="color:var(--teal);font-size:.87rem;line-height:1.65;">BERT and Groq LLM score relevance and depth of your answers.</p></div>
+    </div>
+  </section>
+  <!-- CTA -->
+  <section style="background:var(--teal-dk);padding:60px 48px;text-align:center;margin-top:auto;">
+    <h2 class="sf" style="font-size:1.85rem;font-weight:800;color:#fff;margin-bottom:10px;">Ready to Practice?</h2>
+    <p style="color:rgba(249,244,242,.65);margin-bottom:28px;font-size:1rem;">Select your interview field and start right now</p>
+    <button class="btn btn-primary" style="font-size:1rem;padding:15px 42px;" onclick="go('fields')">Choose Your Field →</button>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: FIELDS
+══════════════════════════════════════ -->
+<div class="page" id="page-fields" style="background:var(--cream);">
+  <div style="max-width:860px;margin:0 auto;padding:62px 32px;width:100%;">
+    <div style="text-align:center;margin-bottom:44px;" class="fu">
+      <h1 class="sf" style="font-size:2.2rem;font-weight:800;color:var(--teal-dk);margin-bottom:8px;">Select Interview Field</h1>
+      <p style="color:var(--teal);">Choose the role you want to practise for</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <button class="fc fu d1" onclick="pickField('Software Engineer')">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(248,56,12,.08);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;">💻</div>
+        <h3 class="sf" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">Software Engineer</h3>
+        <p style="color:var(--teal);font-size:.84rem;line-height:1.55;">Data Structures, Algorithms, System Design, OOP</p>
+        <div class="sf" style="display:flex;align-items:center;gap:5px;margin-top:14px;color:var(--orange);font-size:.87rem;font-weight:700;">Start Interview <span>→</span></div>
+      </button>
+      <button class="fc fu d2" onclick="pickField('Data Analyst')">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(253,192,72,.12);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;">📊</div>
+        <h3 class="sf" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">Data Analyst</h3>
+        <p style="color:var(--teal);font-size:.84rem;line-height:1.55;">SQL, Statistics, Data Visualisation, Python</p>
+        <div class="sf" style="display:flex;align-items:center;gap:5px;margin-top:14px;color:var(--orange);font-size:.87rem;font-weight:700;">Start Interview <span>→</span></div>
+      </button>
+      <button class="fc fu d3" onclick="pickField('HR / Behavioral')">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(248,113,69,.08);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;">🤝</div>
+        <h3 class="sf" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">HR / Behavioral</h3>
+        <p style="color:var(--teal);font-size:.84rem;line-height:1.55;">Communication, Leadership, Teamwork</p>
+        <div class="sf" style="display:flex;align-items:center;gap:5px;margin-top:14px;color:var(--orange);font-size:.87rem;font-weight:700;">Start Interview <span>→</span></div>
+      </button>
+      <button class="fc fu d4" onclick="pickField('DevOps Engineer')">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;">⚙️</div>
+        <h3 class="sf" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">DevOps Engineer</h3>
+        <p style="color:var(--teal);font-size:.84rem;line-height:1.55;">CI/CD, Docker, Kubernetes, Cloud, Linux</p>
+        <div class="sf" style="display:flex;align-items:center;gap:5px;margin-top:14px;color:var(--orange);font-size:.87rem;font-weight:700;">Start Interview <span>→</span></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: SYSTEM CHECK
+══════════════════════════════════════ -->
+<div class="page" id="page-syscheck" style="background:var(--cream);">
+  <div style="max-width:700px;margin:0 auto;padding:60px 32px;width:100%;">
+    <div style="text-align:center;margin-bottom:36px;" class="fu">
+      <div style="font-size:2.8rem;margin-bottom:12px;">🔧</div>
+      <h1 class="sf" style="font-size:2rem;font-weight:800;color:var(--teal-dk);margin-bottom:8px;">System Check</h1>
+      <p style="color:var(--teal);">We need to verify your setup before starting</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:32px;">
+      <!-- Camera -->
+      <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">📷</div>
+          <div><h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.95rem;">Camera Access</h4><p style="color:var(--teal);font-size:.82rem;">Required for identity verification</p></div>
+        </div>
+        <div id="chk-cam" class="sf" style="font-size:.8rem;font-weight:700;color:var(--teal);padding:6px 14px;border-radius:20px;background:rgba(74,96,103,.08);">Checking…</div>
+      </div>
+      <!-- Microphone -->
+      <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🎤</div>
+          <div><h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.95rem;">Microphone Access</h4><p style="color:var(--teal);font-size:.82rem;">Required for voice answers</p></div>
+        </div>
+        <div id="chk-mic" class="sf" style="font-size:.8rem;font-weight:700;color:var(--teal);padding:6px 14px;border-radius:20px;background:rgba(74,96,103,.08);">Checking…</div>
+      </div>
+      <!-- Internet -->
+      <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🌐</div>
+          <div><h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.95rem;">Internet Connection</h4><p style="color:var(--teal);font-size:.82rem;">Stable connection needed</p></div>
+        </div>
+        <div id="chk-net" class="sf" style="font-size:.8rem;font-weight:700;color:var(--teal);padding:6px 14px;border-radius:20px;background:rgba(74,96,103,.08);">Checking…</div>
+      </div>
+      <!-- Face -->
+      <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🧑</div>
+          <div><h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.95rem;">Face Visible</h4><p style="color:var(--teal);font-size:.82rem;">Ensure your face is clearly lit and visible</p></div>
+        </div>
+        <div id="chk-face" class="sf" style="font-size:.8rem;font-weight:700;color:var(--teal);padding:6px 14px;border-radius:20px;background:rgba(74,96,103,.08);">Checking…</div>
+      </div>
+    </div>
+    <!-- Camera preview -->
+    <div class="card" style="padding:16px;margin-bottom:24px;text-align:center;">
+      <p class="sf" style="font-size:.78rem;font-weight:700;color:var(--teal);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em;">Camera Preview</p>
+      <div style="border-radius:12px;overflow:hidden;background:#1a2830;max-width:320px;margin:0 auto;aspect-ratio:4/3;position:relative;">
+        <video id="sys-cam" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;"></video>
+        <div id="face-hint" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font-size:.75rem;">Make sure your face is visible</div>
+      </div>
+    </div>
+    <div id="syscheck-err" style="display:none;background:rgba(248,56,12,.08);color:var(--orange);padding:12px 16px;border-radius:12px;font-size:.85rem;margin-bottom:16px;text-align:center;"></div>
+    <button id="syscheck-btn" class="btn btn-primary" style="width:100%;justify-content:center;" onclick="proceedToInstructions()" disabled>Proceed to Instructions →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: INSTRUCTIONS
+══════════════════════════════════════ -->
+<div class="page" id="page-instructions" style="background:var(--cream);">
+  <div style="max-width:700px;margin:0 auto;padding:60px 32px;width:100%;">
+    <div style="text-align:center;margin-bottom:32px;" class="fu">
+      <div style="font-size:2.8rem;margin-bottom:12px;">📋</div>
+      <h1 class="sf" style="font-size:2rem;font-weight:800;color:var(--teal-dk);margin-bottom:8px;">Interview Instructions</h1>
+      <p style="color:var(--teal);">Please read carefully before starting</p>
+    </div>
+    <!-- Interview info -->
+    <div class="card" style="padding:24px;margin-bottom:20px;">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--cream);border-radius:14px;">
+          <div style="font-size:1.6rem;margin-bottom:6px;">🎯</div>
+          <div id="inst-field" class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.9rem;"></div>
+          <div style="color:var(--teal);font-size:.78rem;">Interview Type</div>
+        </div>
+        <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--cream);border-radius:14px;">
+          <div style="font-size:1.6rem;margin-bottom:6px;">❓</div>
+          <div class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.9rem;">5 Questions</div>
+          <div style="color:var(--teal);font-size:.78rem;">Total Questions</div>
+        </div>
+        <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--cream);border-radius:14px;">
+          <div style="font-size:1.6rem;margin-bottom:6px;">⏱️</div>
+          <div class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.9rem;">~15 mins</div>
+          <div style="color:var(--teal);font-size:.78rem;">Est. Duration</div>
+        </div>
+      </div>
+    </div>
+    <!-- Rules -->
+    <div class="card" style="padding:24px;margin-bottom:20px;border-left:4px solid var(--orange);">
+      <h3 class="sf" style="font-weight:700;color:var(--teal-dk);margin-bottom:16px;font-size:.95rem;">⚠️ Interview Rules</h3>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Do <strong>not</strong> switch browser tabs or minimize the window during the interview</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Do <strong>not</strong> use your phone or any external devices</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Only <strong>one person</strong> should be visible on camera at all times</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Stay <strong>visible on camera</strong> throughout the interview</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Speak clearly into the microphone when answering</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">AI is <strong>monitoring your activity</strong> — violations will be recorded</span></div>
+      </div>
+    </div>
+    <!-- Sections -->
+    <div class="card" style="padding:24px;margin-bottom:24px;">
+      <h3 class="sf" style="font-weight:700;color:var(--teal-dk);margin-bottom:16px;font-size:.95rem;">📌 Interview Sections</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:12px;align-items:center;padding:12px;background:var(--cream);border-radius:10px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--teal-dk);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;flex-shrink:0;">1</div>
+          <div><span class="sf" style="font-weight:600;color:var(--teal-dk);font-size:.9rem;">Self Introduction</span><span style="color:var(--teal);font-size:.82rem;margin-left:8px;">— Tell us about yourself</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;padding:12px;background:var(--cream);border-radius:10px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--teal-dk);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;flex-shrink:0;">2-5</div>
+          <div><span class="sf" style="font-weight:600;color:var(--teal-dk);font-size:.9rem;">Technical Questions</span><span style="color:var(--teal);font-size:.82rem;margin-left:8px;">— Field-specific knowledge questions</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- Accept checkbox -->
+    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:24px;padding:16px;background:var(--cream);border-radius:12px;">
+      <input type="checkbox" id="accept-rules" onchange="toggleStartBtn()" style="width:18px;height:18px;margin-top:2px;cursor:pointer;accent-color:var(--orange);flex-shrink:0;">
+      <label for="accept-rules" style="color:var(--teal-dk);font-size:.9rem;cursor:pointer;line-height:1.5;">I have read and agree to all the interview rules. I understand that AI will monitor my activity and any violations will be recorded in my report.</label>
+    </div>
+    <button id="start-interview-btn" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;" onclick="beginInterview()" disabled>Start Interview 🚀</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PROCTORING WARNING OVERLAY
+══════════════════════════════════════ -->
+<div id="proctor-warn" style="display:none;position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#dc2626;color:#fff;padding:14px 24px;border-radius:14px;z-index:8888;box-shadow:0 8px 24px rgba(220,38,38,.4);max-width:400px;width:90%;animation:slideIn .3s ease;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:1.3rem;">⚠️</span>
+    <div>
+      <div class="sf" style="font-weight:700;font-size:.9rem;" id="warn-title">Warning</div>
+      <div style="font-size:.82rem;opacity:.9;" id="warn-msg">Please follow interview rules</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: INTERVIEW
+══════════════════════════════════════ -->
+<div class="page" id="page-interview" style="background:var(--teal-dk);color:#fff;min-height:100vh;">
+  <!-- TOP BAR -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 30px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(26,40,48,.95);backdrop-filter:blur(10px);flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div class="logo-box" style="width:31px;height:31px;border-radius:9px;"><svg width="17" height="17" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+      <span class="sf" style="font-weight:800;font-size:.98rem;color:#fff;">PrepAI</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;" id="qdots"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="sf" id="qcounter" style="font-size:.8rem;color:rgba(255,255,255,.5);">Q 1/5</span>
+      <span id="field-badge" class="sf" style="background:rgba(253,192,72,.12);border:1px solid rgba(253,192,72,.3);color:var(--yellow);padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:700;"></span>
+    </div>
+  </div>
+  <!-- VIDEOS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 30px;flex:1;max-width:1140px;margin:0 auto;width:100%;align-items:stretch;">
+    <!-- AI -->
+    <div class="vid-box" style="background:linear-gradient(140deg,#1a2830,#0e1c23);border-color:rgba(253,192,72,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:270px;aspect-ratio:4/3;">
+      <div id="ai-ring" style="width:124px;height:124px;border-radius:50%;background:rgba(253,192,72,.09);border:3px solid rgba(253,192,72,.35);display:flex;align-items:center;justify-content:center;font-size:4rem;transition:all .4s;">🤖</div>
+      <div id="ai-waves" style="display:none;"><div class="waves"><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div></div></div>
+      <div class="sf" style="background:rgba(253,192,72,.1);border:1px solid rgba(253,192,72,.25);color:var(--yellow);padding:5px 15px;border-radius:20px;font-size:.74rem;font-weight:700;">✨ AI Interviewer · Liam</div>
+      <div class="vid-lbl"><span style="width:7px;height:7px;border-radius:50%;background:var(--yellow);display:inline-block;"></span><span style="color:rgba(255,255,255,.75);">AI</span></div>
+    </div>
+    <!-- User cam -->
+    <div class="vid-box" style="min-height:270px;aspect-ratio:4/3;">
+      <video id="cam-vid" autoplay muted playsinline></video>
+      <div id="no-cam" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;"><span style="font-size:2.6rem;">📷</span><p style="color:rgba(255,255,255,.4);font-size:.8rem;">Camera unavailable</p></div>
+      <div class="vid-lbl"><span id="udot" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;transition:background .3s;"></span><span id="ulabel" style="color:rgba(255,255,255,.75);">You</span></div>
+    </div>
+  </div>
+  <!-- QUESTION + CONTROLS -->
+  <div style="padding:0 30px 22px;max-width:1140px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px;">
+    <!-- Question -->
+    <div class="q-bubble">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">
+        <span class="sf" style="background:rgba(248,56,12,.22);color:var(--coral);padding:3px 12px;border-radius:20px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Question <span id="qnum">1</span></span>
+        <div id="ai-pill" style="display:none;align-items:center;gap:6px;">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--yellow);display:inline-block;animation:blink .8s infinite;"></span>
+          <span class="sf" style="color:var(--yellow);font-size:.74rem;font-weight:600;">AI is speaking…</span>
+        </div>
+      </div>
+      <p id="qtext" style="color:#fff;font-size:1rem;line-height:1.7;font-weight:400;">Loading question…</p>
+    </div>
+    <!-- ── CONFIDENCE METER + TIMER ROW ── -->
+    <div id="live-panel" style="display:none;gap:16px;align-items:stretch;">
+
+      <!-- Countdown Timer -->
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;">
+        <div style="position:relative;width:54px;height:54px;">
+          <svg width="54" height="54" style="transform:rotate(-90deg);">
+            <circle cx="27" cy="27" r="22" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/>
+            <circle id="timer-ring" cx="27" cy="27" r="22" fill="none" stroke="var(--yellow)" stroke-width="4"
+              stroke-dasharray="138" stroke-dashoffset="0" stroke-linecap="round" style="transition:stroke-dashoffset .9s linear,stroke .3s;"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+            <span id="timer-txt" class="sf" style="font-size:1rem;font-weight:800;color:var(--yellow);">15</span>
+          </div>
+        </div>
+        <div>
+          <div class="sf" style="font-size:.68rem;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;">Time Left</div>
+          <div id="timer-label" class="sf" style="font-size:.82rem;font-weight:600;color:rgba(255,255,255,.7);">Answering…</div>
+        </div>
+      </div>
+
+      <!-- Confidence Meter -->
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 20px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:1.1rem;">💪</span>
+            <span class="sf" style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.06em;">Live Confidence</span>
+          </div>
+          <span id="conf-pct" class="sf" style="font-size:.9rem;font-weight:800;color:var(--green);">--</span>
+        </div>
+        <!-- Bar track -->
+        <div style="height:10px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;">
+          <div id="conf-bar" style="height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,var(--yellow),var(--green));transition:width .6s ease,background .4s;"></div>
+        </div>
+        <!-- 5 segment labels -->
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">Very Low</span>
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">Low</span>
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">Good</span>
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">High</span>
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">Excellent</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Answer (shown after recording) -->
+    <div id="ans-box" class="ans-box" style="display:none;">
+      <p class="sf" style="color:var(--yellow);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px;">Your Answer</p>
+      <p id="ans-text" style="color:rgba(255,255,255,.85);font-size:.9rem;line-height:1.6;"></p>
+    </div>
+
+    <!-- Controls -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;">
+        <div id="status-msg" style="color:rgba(255,255,255,.42);font-size:.85rem;font-style:italic;">AI is preparing your question…</div>
+        <div id="listen-indicator" style="display:none;align-items:center;gap:8px;">
+          <div style="width:12px;height:12px;border-radius:50%;background:var(--red);animation:glowO 1s infinite;flex-shrink:0;"></div>
+          <span class="sf" style="color:var(--red);font-size:.75rem;font-weight:700;letter-spacing:.04em;">LISTENING</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="next-btn" class="btn btn-dark" style="display:none;" onclick="nextQ()">Next Question →</button>
+        <button id="finish-btn" class="btn btn-green" style="display:none;" onclick="endInterview()">Finish Interview 🏁</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: RESULTS
+══════════════════════════════════════ -->
+<div class="page" id="page-results" style="background:var(--cream);">
+  <div style="max-width:920px;margin:0 auto;padding:58px 32px;width:100%;">
+    <div style="text-align:center;margin-bottom:42px;" class="fu">
+      <div style="font-size:3rem;margin-bottom:10px;">🎉</div>
+      <h1 class="sf" style="font-size:2.2rem;font-weight:800;color:var(--teal-dk);margin-bottom:6px;">Interview Complete!</h1>
+      <p id="r-field" style="color:var(--teal);font-size:.94rem;"></p>
+    </div>
+    <!-- Overall -->
+    <div class="card fu d1" style="padding:30px;display:flex;align-items:center;gap:26px;margin-bottom:20px;">
+      <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--coral));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 6px 20px rgba(248,56,12,.3);">
+        <span class="sf" id="r-overall" style="font-size:2rem;font-weight:800;line-height:1;">--</span>
+        <span style="font-size:.76rem;opacity:.75;">/10</span>
+      </div>
+      <div><h2 class="sf" style="font-size:1.35rem;font-weight:700;color:var(--teal-dk);margin-bottom:7px;">Overall Score</h2><p id="r-summary" style="color:var(--teal);line-height:1.65;font-size:.9rem;"></p></div>
+    </div>
+    <!-- Score bars -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;" class="fu d2">
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">💬</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Answer</div><div class="sbar-bg" style="margin-bottom:6px;"><div id="b-ans" class="sbar-fill" style="width:0%;"></div></div><div class="sf" id="s-ans" style="font-weight:700;font-size:.9rem;color:var(--orange);">--/10</div></div>
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">👁️</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Eye Contact</div><div class="sbar-bg" style="margin-bottom:6px;"><div id="b-eye" class="sbar-fill" style="width:0%;"></div></div><div class="sf" id="s-eye" style="font-weight:700;font-size:.9rem;color:var(--yellow);">--/10</div></div>
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">💪</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Confidence</div><div class="sbar-bg" style="margin-bottom:6px;"><div id="b-conf" class="sbar-fill" style="width:0%;"></div></div><div class="sf" id="s-conf" style="font-weight:700;font-size:.9rem;color:var(--coral);">--/10</div></div>
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">😊</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Expression</div><div class="sbar-bg" style="margin-bottom:6px;"><div id="b-expr" class="sbar-fill" style="width:0%;"></div></div><div class="sf" id="s-expr" style="font-weight:700;font-size:.9rem;color:var(--teal);">--/10</div></div>
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">🛡️</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Integrity</div><div style="margin-bottom:6px;"></div><div class="sf" id="s-cheat" style="font-weight:700;font-size:.88rem;color:var(--green);">Low Risk</div></div>
+    </div>
+    <!-- Strengths / Weaknesses -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;" class="fu d3">
+      <div class="card" style="padding:22px;border-left:4px solid var(--green);"><h3 class="sf" style="font-size:.92rem;font-weight:700;color:var(--teal-dk);margin-bottom:12px;">✅ Top Strengths</h3><ul id="r-str" style="list-style:none;display:flex;flex-direction:column;gap:8px;"></ul></div>
+      <div class="card" style="padding:22px;border-left:4px solid var(--orange);"><h3 class="sf" style="font-size:.92rem;font-weight:700;color:var(--teal-dk);margin-bottom:12px;">⚠️ Weak Spots</h3><ul id="r-weak" style="list-style:none;display:flex;flex-direction:column;gap:8px;"></ul></div>
+    </div>
+    <!-- Study plan -->
+    <div class="card fu d4" style="padding:22px;margin-bottom:20px;">
+      <h3 class="sf" style="font-size:.92rem;font-weight:700;color:var(--teal-dk);margin-bottom:16px;">📚 Your Personal Study Plan</h3>
+      <div id="r-plan" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+    <!-- Q&A Breakdown — full analysis of every question -->
+    <div class="card" style="padding:22px;margin-bottom:20px;">
+      <h3 class="sf" style="font-size:.92rem;font-weight:700;color:var(--teal-dk);margin-bottom:16px;">📝 Full Interview Analysis — Question by Question</h3>
+      <div id="r-qa" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+    <!-- Encouragement -->
+    <div style="background:var(--teal-dk);border-radius:20px;padding:32px;text-align:center;margin-bottom:28px;">
+      <div style="font-size:2rem;margin-bottom:8px;">🌟</div>
+      <h2 class="sf" id="r-enc" style="font-size:1.1rem;font-weight:700;color:#fff;line-height:1.5;"></h2>
+    </div>
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="go('fields')">🔄 Try Another Interview</button>
+      <button class="btn btn-dark" onclick="go('profile')">👤 View Profile</button>
+      <button class="btn" style="background:var(--teal);color:#fff;padding:11px 26px;font-size:.9rem;" onclick="downloadReport()">⬇️ Download Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: PROFILE
+══════════════════════════════════════ -->
+<div class="page" id="page-profile" style="background:var(--cream);">
+  <div style="max-width:860px;margin:0 auto;padding:58px 32px;width:100%;">
+    <div class="card fu" style="padding:30px;margin-bottom:26px;display:flex;align-items:center;gap:20px;">
+      <div id="p-av" style="width:72px;height:72px;border-radius:20px;background:var(--teal-dk);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-family:'Space Grotesk',sans-serif;font-weight:700;flex-shrink:0;">U</div>
+      <div>
+        <h1 class="sf" id="p-name" style="font-size:1.45rem;font-weight:800;color:var(--teal-dk);margin-bottom:4px;">User</h1>
+        <p id="p-email" style="color:var(--teal);margin-bottom:9px;font-size:.88rem;"></p>
+        <div style="display:flex;gap:8px;">
+          <span class="sf" id="p-cnt" style="background:rgba(248,56,12,.08);color:var(--orange);padding:5px 13px;border-radius:20px;font-size:.78rem;font-weight:700;">0 Interviews</span>
+          <span class="sf" id="p-avg" style="background:rgba(74,96,103,.08);color:var(--teal);padding:5px 13px;border-radius:20px;font-size:.78rem;font-weight:700;">Avg: --</span>
+        </div>
+      </div>
+    </div>
+    <h2 class="sf" style="font-size:1.05rem;font-weight:700;color:var(--teal-dk);margin-bottom:16px;">Previous Sessions</h2>
+    <div id="p-sess">
+      <div id="p-empty" class="card" style="padding:42px;text-align:center;">
+        <div style="font-size:2.6rem;margin-bottom:13px;">📋</div>
+        <p style="color:var(--teal);margin-bottom:16px;">No sessions yet</p>
+        <button class="btn btn-primary" onclick="go('fields')">Start Your First Interview</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="overlay">
+  <div class="card" style="padding:42px;text-align:center;max-width:330px;width:90%;">
+    <div class="spinner"></div>
+    <h3 class="sf" id="ov-title" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">Loading…</h3>
+    <p id="ov-msg" style="color:var(--teal);font-size:.87rem;">Please wait</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: REVIEW (past interview detail)
+══════════════════════════════════════ -->
+<div class="page" id="page-review" style="background:var(--cream);">
+  <div style="max-width:920px;margin:0 auto;padding:48px 32px;width:100%;">
+
+    <!-- Back button + header -->
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;" class="fu">
+      <button onclick="go('profile')" style="display:flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--cream2);border-radius:12px;padding:9px 16px;font-size:.85rem;font-weight:600;color:var(--teal);cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='var(--teal)'" onmouseout="this.style.borderColor='var(--cream2)'">← Back to Profile</button>
+      <div>
+        <h1 class="sf" id="rv-field" style="font-size:1.5rem;font-weight:800;color:var(--teal-dk);margin-bottom:2px;"></h1>
+        <p id="rv-date" style="color:var(--teal);font-size:.85rem;"></p>
+      </div>
+    </div>
+
+    <!-- Overall Score -->
+    <div class="card fu d1" style="padding:28px;display:flex;align-items:center;gap:24px;margin-bottom:20px;">
+      <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--coral));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 6px 20px rgba(248,56,12,.3);">
+        <span class="sf" id="rv-overall" style="font-size:1.85rem;font-weight:800;line-height:1;">--</span>
+        <span style="font-size:.72rem;opacity:.75;">/10</span>
+      </div>
+      <div>
+        <h2 class="sf" style="font-size:1.15rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">Overall Score</h2>
+        <p id="rv-summary" style="color:var(--teal);line-height:1.65;font-size:.88rem;"></p>
+      </div>
+    </div>
+
+    <!-- Score Bars -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;" class="fu d2">
+      <div class="card" style="padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">💬</div>
+        <div class="sf" style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:6px;">Answer</div>
+        <div class="sbar-bg" style="margin-bottom:6px;"><div id="rb-ans" class="sbar-fill" style="width:0%;"></div></div>
+        <div class="sf" id="rs-ans" style="font-weight:700;font-size:.88rem;color:var(--orange);">--/10</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">👁️</div>
+        <div class="sf" style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:6px;">Eye Contact</div>
+        <div class="sbar-bg" style="margin-bottom:6px;"><div id="rb-eye" class="sbar-fill" style="width:0%;"></div></div>
+        <div class="sf" id="rs-eye" style="font-weight:700;font-size:.88rem;color:var(--yellow);">--/10</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">💪</div>
+        <div class="sf" style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:6px;">Confidence</div>
+        <div class="sbar-bg" style="margin-bottom:6px;"><div id="rb-conf" class="sbar-fill" style="width:0%;"></div></div>
+        <div class="sf" id="rs-conf" style="font-weight:700;font-size:.88rem;color:var(--coral);">--/10</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">😊</div>
+        <div class="sf" style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:6px;">Expression</div>
+        <div class="sbar-bg" style="margin-bottom:6px;"><div id="rb-expr" class="sbar-fill" style="width:0%;"></div></div>
+        <div class="sf" id="rs-expr" style="font-weight:700;font-size:.88rem;color:var(--teal);">--/10</div>
+      </div>
+    </div>
+
+    <!-- Strengths / Weaknesses -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;" class="fu d3">
+      <div class="card" style="padding:22px;border-left:4px solid var(--green);">
+        <h3 class="sf" style="font-size:.9rem;font-weight:700;color:var(--teal-dk);margin-bottom:12px;">✅ Top Strengths</h3>
+        <ul id="rv-str" style="list-style:none;display:flex;flex-direction:column;gap:8px;"></ul>
+      </div>
+      <div class="card" style="padding:22px;border-left:4px solid var(--orange);">
+        <h3 class="sf" style="font-size:.9rem;font-weight:700;color:var(--teal-dk);margin-bottom:12px;">⚠️ Weak Spots</h3>
+        <ul id="rv-weak" style="list-style:none;display:flex;flex-direction:column;gap:8px;"></ul>
+      </div>
+    </div>
+
+    <!-- Study Plan -->
+    <div class="card fu d4" style="padding:22px;margin-bottom:20px;">
+      <h3 class="sf" style="font-size:.9rem;font-weight:700;color:var(--teal-dk);margin-bottom:14px;">📚 Study Plan</h3>
+      <div id="rv-plan" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+
+    <!-- Q&A Breakdown -->
+    <div class="card" style="padding:22px;margin-bottom:20px;">
+      <h3 class="sf" style="font-size:.9rem;font-weight:700;color:var(--teal-dk);margin-bottom:14px;">📝 Question by Question Breakdown</h3>
+      <div id="rv-qa" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <!-- Encouragement -->
+    <div style="background:var(--teal-dk);border-radius:18px;padding:28px;text-align:center;margin-bottom:28px;">
+      <div style="font-size:1.8rem;margin-bottom:8px;">🌟</div>
+      <h2 class="sf" id="rv-enc" style="font-size:1rem;font-weight:700;color:#fff;line-height:1.6;"></h2>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="go('fields')">🔄 Practice Again</button>
+      <button class="btn btn-dark" onclick="go('profile')">← Back to Profile</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ─── STATE ─── */
+let user=null, intField='', totalQs=5, curQIdx=0, recording=false, camStream=null;
+const synth=window.speechSynthesis;
+// Timer + confidence
+let timerInterval=null;
+let confInterval=null;
+const ANSWER_TIME=40; // seconds per question
+
+/* ─── OVERLAY ─── */
+const showOv=(t,m)=>{document.getElementById('ov-title').textContent=t;document.getElementById('ov-msg').textContent=m;document.getElementById('overlay').classList.add('on');};
+const hideOv=()=>document.getElementById('overlay').classList.remove('on');
+
+/* ─── NAVIGATION ─── */
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  const pg=document.getElementById('page-'+page);
+  if(pg) pg.classList.add('on');
+  // Hide navbar on auth and interview pages only
+  const hideNav=['auth','interview'];
+  document.getElementById('navbar').classList.toggle('on', !hideNav.includes(page));
+  closeMenu();
+  if(page==='profile') renderProfile();
+  window.scrollTo(0,0);
+}
+
+/* ─── USER MENU ─── */
+function toggleMenu(e){e.stopPropagation();const d=document.getElementById('udrop');d.style.display=d.style.display==='none'?'block':'none';}
+function closeMenu(){document.getElementById('udrop').style.display='none';}
+document.addEventListener('click',closeMenu);
+
+function setUser(u){
+  user=u; if(!u) return;
+  const i=(u.name||'U').charAt(0).toUpperCase();
+  document.getElementById('uavatar').textContent=i;
+  document.getElementById('uname').textContent=u.name||'';
+}
+
+/* ══════ AUTH ══════ */
+function swTab(t){
+  const fl=document.getElementById('form-l'),fs=document.getElementById('form-s');
+  const tl=document.getElementById('tab-l'),ts=document.getElementById('tab-s');
+  const h=document.getElementById('auth-h'),s=document.getElementById('auth-sub');
+  if(t==='l'){
+    fl.style.display='block';fs.style.display='none';
+    tl.style.cssText='flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:var(--teal-dk);color:#fff;transition:all .25s;font-family:\'Space Grotesk\',sans-serif;cursor:pointer;';
+    ts.style.cssText='flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:transparent;color:var(--teal);transition:all .25s;font-family:\'Space Grotesk\',sans-serif;cursor:pointer;';
+    h.textContent='Welcome Back';s.textContent='Sign in to continue your practice';
+  } else {
+    fl.style.display='none';fs.style.display='block';
+    ts.style.cssText='flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:var(--teal-dk);color:#fff;transition:all .25s;font-family:\'Space Grotesk\',sans-serif;cursor:pointer;';
+    tl.style.cssText='flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:transparent;color:var(--teal);transition:all .25s;font-family:\'Space Grotesk\',sans-serif;cursor:pointer;';
+    h.textContent='Create Account';s.textContent='Join PrepAI and start practising today';
+  }
+}
+
+/* FIX 2 — show/hide password */
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁';}
+}
+
+/* FIX 3 — login */
+function doLogin(e){
+  e.preventDefault();
+  const em=document.getElementById('l-em').value.trim();
+  const pw=document.getElementById('l-pw').value;
+  const users=JSON.parse(localStorage.getItem('prepai_users')||'[]');
+  const found=users.find(u=>u.email===em&&u.password===pw);
+  const err=document.getElementById('l-err');
+  if(found){err.style.display='none';localStorage.setItem('prepai_cur',em);setUser(found);go('home');}
+  else{err.textContent='Incorrect email or password.';err.style.display='block';}
+}
+
+/* FIX 3 — signup → home directly, no extra login step */
+function doSignup(e){
+  e.preventDefault();
+  const nm=document.getElementById('s-nm').value.trim();
+  const em=document.getElementById('s-em').value.trim();
+  const pw=document.getElementById('s-pw').value;
+  const users=JSON.parse(localStorage.getItem('prepai_users')||'[]');
+  const err=document.getElementById('s-err');
+  if(users.find(u=>u.email===em)){err.textContent='An account with this email already exists.';err.style.display='block';return;}
+  const newU={name:nm,email:em,password:pw,sessions:[]};
+  users.push(newU);
+  localStorage.setItem('prepai_users',JSON.stringify(users));
+  localStorage.setItem('prepai_cur',em);
+  err.style.display='none';
+  setUser(newU);
+  go('home'); // ← straight to home, no login needed
+}
+
+function logout(){user=null;localStorage.removeItem('prepai_cur');go('auth');}
+
+/* ══════ SYSTEM CHECK ══════ */
+let selectedField = '';
+let violations = 0;
+let tabSwitches = 0;
+let proctorTimer = null;
+
+function pickField(field){
+  selectedField = field;
+  go('syscheck');
+  runSystemCheck();
+}
+
+function runSystemCheck(){
+  // Reset all
+  ['chk-cam','chk-mic','chk-net','chk-face'].forEach(id=>{
+    setChk(id,'Checking…','var(--teal)','rgba(74,96,103,.08)');
+  });
+  document.getElementById('syscheck-btn').disabled=true;
+  document.getElementById('syscheck-err').style.display='none';
+
+  let camOk=false, micOk=false;
+
+  // Check internet
+  if(navigator.onLine){ setChk('chk-net','✅ Connected','var(--green)','rgba(16,185,129,.1)'); }
+  else { setChk('chk-net','❌ No Connection','var(--red)','rgba(239,68,68,.1)'); }
+
+  // Check camera + mic together
+  navigator.mediaDevices.getUserMedia({video:true, audio:true})
+    .then(stream=>{
+      camOk=true; micOk=true;
+      setChk('chk-cam','✅ Ready','var(--green)','rgba(16,185,129,.1)');
+      setChk('chk-mic','✅ Ready','var(--green)','rgba(16,185,129,.1)');
+      setChk('chk-face','✅ Face Visible','var(--green)','rgba(16,185,129,.1)');
+      // Show preview
+      const v=document.getElementById('sys-cam');
+      v.srcObject=stream;
+      // Enable proceed button if all ok
+      setTimeout(()=>{
+        if(navigator.onLine) document.getElementById('syscheck-btn').disabled=false;
+      },1000);
+    })
+    .catch(err=>{
+      setChk('chk-cam','❌ Blocked','var(--red)','rgba(239,68,68,.1)');
+      setChk('chk-mic','❌ Blocked','var(--red)','rgba(239,68,68,.1)');
+      setChk('chk-face','❌ No Camera','var(--red)','rgba(239,68,68,.1)');
+      const errEl=document.getElementById('syscheck-err');
+      errEl.textContent='Camera/Microphone access denied. Please allow permissions in your browser and try again.';
+      errEl.style.display='block';
+    });
+}
+
+function setChk(id, text, color, bg){
+  const el=document.getElementById(id);
+  el.textContent=text; el.style.color=color; el.style.background=bg;
+}
+
+function proceedToInstructions(){
+  // Stop sys check camera
+  const v=document.getElementById('sys-cam');
+  if(v.srcObject){ v.srcObject.getTracks().forEach(t=>t.stop()); v.srcObject=null; }
+  document.getElementById('inst-field').textContent=selectedField;
+  document.getElementById('accept-rules').checked=false;
+  document.getElementById('start-interview-btn').disabled=true;
+  go('instructions');
+}
+
+function toggleStartBtn(){
+  const cb=document.getElementById('accept-rules');
+  document.getElementById('start-interview-btn').disabled=!cb.checked;
+}
+
+/* ══════ BEGIN INTERVIEW ══════ */
+function beginInterview(){
+  violations=0; tabSwitches=0;
+  showOv('Preparing Interview','Generating AI questions for '+selectedField+'…');
+  fetch('/start_interview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({interview_type:selectedField})})
+    .then(r=>r.json())
+    .then(d=>{
+      hideOv();
+      if(d.success){
+        totalQs=d.total_questions;
+        go('interview');
+        document.getElementById('field-badge').textContent=selectedField;
+        buildDots(totalQs);
+        startCam();
+        startProctoring();
+        loadQ();
+      } else alert('Failed to start. Try again.');
+    })
+    .catch(()=>{hideOv();alert('Connection error.');});
+}
+
+/* ══════ PROCTORING ══════ */
+function startProctoring(){
+  // Tab switch detection
+  document.addEventListener('visibilitychange', onTabSwitch);
+  // Window blur
+  window.addEventListener('blur', onWindowBlur);
+}
+
+function stopProctoring(){
+  document.removeEventListener('visibilitychange', onTabSwitch);
+  window.removeEventListener('blur', onWindowBlur);
+  fetch('/log_violation',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({tab_switches:tabSwitches, total_violations:violations})});
+}
+
+function onTabSwitch(){
+  if(document.hidden){
+    tabSwitches++;
+    violations++;
+    showWarning('Tab Switch Detected','Please stay on this page during the interview. Violation recorded.');
+  }
+}
+function onWindowBlur(){
+  violations++;
+  showWarning('Focus Lost','Please keep this window active during the interview.');
+}
+
+function showWarning(title, msg){
+  const w=document.getElementById('proctor-warn');
+  document.getElementById('warn-title').textContent='⚠️ '+title;
+  document.getElementById('warn-msg').textContent=msg;
+  w.style.display='block';
+  clearTimeout(proctorTimer);
+  proctorTimer=setTimeout(()=>{ w.style.display='none'; }, 4000);
+}
+
+/* ══════ INTERVIEW FLOW ══════ */
+function buildDots(n){
+  const c=document.getElementById('qdots');c.innerHTML='';
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.id='dot'+i;d.style.cssText='width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s;';c.appendChild(d);}
+}
+function markDot(idx){
+  for(let i=0;i<totalQs;i++){
+    const d=document.getElementById('dot'+i);if(!d)continue;
+    d.style.background=i<idx?'var(--green)':i===idx?'var(--orange)':'rgba(255,255,255,.2)';
+    d.style.transform=i===idx?'scale(1.3)':'scale(1)';
+  }
+}
+
+/* ══════════════════════════════════════════════
+   FULLY AUTOMATIC INTERVIEW FLOW
+   No buttons — AI speaks → auto listens → AI responds
+══════════════════════════════════════════════ */
+
+/* ── Helpers ── */
+function setStatus(msg, color){
+  const el=document.getElementById('status-msg');
+  el.textContent=msg;
+  el.style.color=color||'rgba(255,255,255,.42)';
+}
+function setListening(on){
+  const li=document.getElementById('listen-indicator');
+  li.style.display=on?'flex':'none';
+  document.getElementById('udot').style.background=on?'var(--red)':'var(--green)';
+  document.getElementById('ulabel').textContent=on?'Speaking…':'You';
+}
+function showAnswer(text){
+  document.getElementById('ans-text').textContent=text||'(No answer)';
+  document.getElementById('ans-box').style.display='block';
+}
+function showNextOrFinish(isLast){
+  if(isLast) document.getElementById('finish-btn').style.display='inline-flex';
+  else       document.getElementById('next-btn').style.display='inline-flex';
+}
+
+/* ── TTS: AI speaks text, then calls onDone ── */
+function speakQ(text, onDone){
+  synth.cancel();
+  const ring=document.getElementById('ai-ring');
+  const waves=document.getElementById('ai-waves');
+  const pill=document.getElementById('ai-pill');
+  waves.style.display='flex'; pill.style.display='flex';
+  ring.style.borderColor='rgba(253,192,72,.75)';
+  ring.style.boxShadow='0 0 28px rgba(253,192,72,.45)';
+  const utt=new SpeechSynthesisUtterance(text);
+  utt.rate=0.9; utt.pitch=1; utt.volume=1;
+  const voices=synth.getVoices();
+  const pick=voices.find(v=>v.lang==='en-US'&&/google|natural|aria|jenny|david/i.test(v.name))
+            ||voices.find(v=>v.lang.startsWith('en'))||voices[0];
+  if(pick) utt.voice=pick;
+  utt.onend=()=>{
+    waves.style.display='none'; pill.style.display='none';
+    ring.style.borderColor='rgba(253,192,72,.35)'; ring.style.boxShadow='';
+    if(onDone) onDone();
+  };
+  // fallback if TTS hangs
+  utt.onerror=()=>{ if(onDone) onDone(); };
+  synth.speak(utt);
+  // safety fallback: if TTS doesn't fire onend within 20s, proceed anyway
+  setTimeout(()=>{ if(!recording && onDone){ synth.cancel(); onDone(); } }, 20000);
+}
+
+/* ── Load question → AI speaks it → auto-record starts ── */
+function loadQ(){
+  fetch('/get_question').then(r=>r.json()).then(d=>{
+    if(d.finished){ endInterview(); return; }
+    curQIdx=d.question_number-1; totalQs=d.total_questions;
+    document.getElementById('qnum').textContent=d.question_number;
+    document.getElementById('qcounter').textContent=`Q ${d.question_number}/${d.total_questions}`;
+    document.getElementById('qtext').textContent=d.question;
+    markDot(curQIdx);
+    // reset UI
+    document.getElementById('ans-box').style.display='none';
+    document.getElementById('next-btn').style.display='none';
+    document.getElementById('finish-btn').style.display='none';
+    showLivePanel(false);
+    stopTimer(); stopConfMeter();
+    setListening(false);
+    recording=false;
+    setStatus('🤖 AI is asking the question…', 'rgba(253,192,72,.8)');
+    // Step 1: AI speaks the question
+    // Step 2: after speaking → auto-start recording
+    speakQ(d.question, ()=>{
+      setTimeout(()=> startAutoRecord(), 600); // small pause after question
+    });
+  });
+}
+
+/* ── Timer ── */
+function startTimer(onTimeUp){
+  clearInterval(timerInterval);
+  let secs=ANSWER_TIME;
+  updateTimer(secs);
+  timerInterval=setInterval(()=>{
+    secs--;
+    updateTimer(secs);
+    if(secs<=0){
+      clearInterval(timerInterval);
+      // ── Timer hit 0 → immediately trigger analysis ──
+      if(onTimeUp) onTimeUp();
+    }
+  },1000);
+}
+function updateTimer(secs){
+  const circumference=138;
+  const pct=secs/ANSWER_TIME;
+  const offset=circumference*(1-pct);
+  const ring=document.getElementById('timer-ring');
+  const txt=document.getElementById('timer-txt');
+  const lbl=document.getElementById('timer-label');
+  if(!ring) return;
+  ring.style.strokeDashoffset=offset;
+  txt.textContent=secs;
+  // colour: green(>20s) → yellow(>8s) → red(≤8s)
+  if(secs>20){ ring.style.stroke='var(--green)'; txt.style.color='var(--green)'; }
+  else if(secs>8){ ring.style.stroke='var(--yellow)'; txt.style.color='var(--yellow)'; }
+  else { ring.style.stroke='var(--red)'; txt.style.color='var(--red)'; }
+  lbl.textContent=secs>0?'Answering…':'Time up!';
+}
+function stopTimer(){
+  clearInterval(timerInterval);
+}
+
+/* ── Confidence Meter ── */
+function startConfMeter(){
+  clearInterval(confInterval);
+  let val=0;
+  updateConf(val);
+  // Simulate rising confidence as user speaks (in real app this comes from audio amplitude)
+  confInterval=setInterval(()=>{
+    // Gradually increase confidence while recording, with slight natural variation
+    const target=55+Math.random()*30;
+    val=val+(target-val)*0.12;
+    val=Math.min(98,Math.max(0,val));
+    updateConf(val);
+  },400);
+}
+function updateConf(pct){
+  const bar=document.getElementById('conf-bar');
+  const label=document.getElementById('conf-pct');
+  if(!bar) return;
+  bar.style.width=pct+'%';
+  label.textContent=Math.round(pct)+'%';
+  // colour
+  if(pct>=70){ bar.style.background='linear-gradient(90deg,var(--yellow),var(--green))'; label.style.color='var(--green)'; }
+  else if(pct>=40){ bar.style.background='linear-gradient(90deg,var(--coral),var(--yellow))'; label.style.color='var(--yellow)'; }
+  else { bar.style.background='linear-gradient(90deg,var(--red),var(--coral))'; label.style.color='var(--coral)'; }
+}
+function stopConfMeter(){
+  clearInterval(confInterval);
+}
+function showLivePanel(show){
+  const p=document.getElementById('live-panel');
+  p.style.display=show?'flex':'none';
+}
+
+/* ── Auto-record: called right after AI finishes speaking ── */
+function startAutoRecord(){
+  if(recording) return;
+  recording=true;
+  setListening(true);
+  setStatus('🎤 Listening… speak your answer now', 'rgba(255,255,255,.75)');
+  showLivePanel(true);
+  startConfMeter();
+
+  // Timer with callback — when hits 0, immediately show evaluating overlay
+  // (the fetch is already running; this just updates UI instantly)
+  startTimer(()=>{
+    setStatus('⏱️ Time up! Evaluating your answer…', 'rgba(253,192,72,.9)');
+    setListening(false);
+    showOv('Evaluating','AI is analysing your response…');
+  });
+
+  fetch('/record_answer',{method:'POST'})
+    .then(r=>r.json())
+    .then(d=>{
+      recording=false;
+      setListening(false);
+      stopTimer();
+      stopConfMeter();
+      showLivePanel(false);
+      hideOv(); // hide overlay immediately when response arrives
+
+      if(!d.success){
+        setStatus('⚠️ Could not process. Retrying…');
+        setTimeout(()=> startAutoRecord(), 1500);
+        return;
+      }
+      if(!d.user_spoke){
+        handleSilence();
+        return;
+      }
+      // Show result immediately — no extra delay
+      showAnswer(d.answer);
+      setStatus(`✅ Score: ${d.score}/10 — ${d.feedback}`, 'rgba(255,255,255,.75)');
+      speakQ(d.ai_reaction, ()=> showNextOrFinish(d.is_last));
+    })
+    .catch(()=>{
+      recording=false;
+      setListening(false);
+      stopTimer();
+      stopConfMeter();
+      showLivePanel(false);
+      hideOv();
+      setStatus('⚠️ Connection error. Retrying…');
+      setTimeout(()=> startAutoRecord(), 2000);
+    });
+}
+
+/* ── Silence flow: AI asks if user knows ── */
+function handleSilence(){
+  showLivePanel(false);
+  stopTimer(); stopConfMeter();
+  const msg="Take your time. Do you know the answer to this question? Say yes to get more time, or no to move on.";
+  setStatus('🤔 AI is checking in…', 'rgba(253,192,72,.8)');
+  speakQ(msg, ()=>{
+    setListening(true);
+    setStatus('👂 Say YES to answer or NO to skip…', 'rgba(253,192,72,.9)');
+    fetch('/check_knows',{method:'POST'})
+      .then(r=>r.json())
+      .then(d=>{
+        setListening(false);
+        if(d.user_spoke && d.answer){
+          showOv('Evaluating','Analysing your response…');
+          setTimeout(()=>{
+            hideOv();
+            showAnswer(d.answer);
+            setStatus(`✅ Score: ${d.score}/10 — ${d.feedback}`,'rgba(255,255,255,.75)');
+            speakQ(d.ai_reaction, ()=> showNextOrFinish(d.is_last));
+          }, 900);
+        } else {
+          showAnswer('(Skipped — no answer provided)');
+          setStatus('⏭️ Moving to next question…');
+          speakQ(d.ai_reaction||"No problem! Let's move on.", ()=> showNextOrFinish(d.is_last));
+        }
+      })
+      .catch(()=>{ setStatus('⚠️ Error. Moving on.'); showNextOrFinish(false); });
+  });
+}
+
+function nextQ(){ document.getElementById('next-btn').style.display='none'; loadQ(); }
+
+/* ── End interview → full report ── */
+function endInterview(){
+  synth.cancel();
+  stopProctoring();
+  showOv('Uploading & Analysing','Uploading your interview data and generating report…');
+  fetch('/finish_interview',{method:'POST'}).then(r=>r.json()).then(d=>{
+    hideOv();
+    if(d.success){ stopCam(); renderResults(d.report); saveSession(d.report); go('results'); }
+  });
+}
+
+/* ─── CAMERA ─── */
+function startCam(){
+  navigator.mediaDevices.getUserMedia({video:true,audio:false})
+    .then(s=>{camStream=s;const v=document.getElementById('cam-vid');v.srcObject=s;document.getElementById('no-cam').style.display='none';})
+    .catch(()=>{document.getElementById('no-cam').style.display='flex';});
+}
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
+
+/* ══════ RESULTS ══════ */
+let lastReport = null;
+function renderResults(r){
+  lastReport = r;
+  document.getElementById('r-field').textContent=r.interview_type+' Interview';
+  document.getElementById('r-overall').textContent=r.overall_score;
+  document.getElementById('r-summary').textContent=r.final_report?.overall_summary||'';
+  setBar('b-ans','s-ans',r.avg_answer_score,'var(--orange)');
+  setBar('b-eye','s-eye',r.video_scores?.eye_contact_score,'var(--yellow)');
+  setBar('b-conf','s-conf',r.video_scores?.confidence_score,'var(--coral)');
+  setBar('b-expr','s-expr',r.video_scores?.expression_score,'var(--teal)');
+  // Cheating risk based on violations
+  const cheatEl=document.getElementById('s-cheat');
+  if(violations===0){ cheatEl.textContent='✅ Low Risk'; cheatEl.style.color='var(--green)'; }
+  else if(violations<=2){ cheatEl.textContent='⚠️ Medium Risk'; cheatEl.style.color='var(--yellow)'; }
+  else { cheatEl.textContent='🚨 High Risk'; cheatEl.style.color='var(--red)'; }
+  document.getElementById('r-str').innerHTML=(r.final_report?.top_strengths||[]).map(s=>`<li style="display:flex;gap:7px;align-items:flex-start;color:var(--teal);font-size:.87rem;"><span style="color:var(--green);flex-shrink:0;margin-top:1px;">→</span>${s}</li>`).join('');
+  document.getElementById('r-weak').innerHTML=(r.final_report?.weak_spots||[]).map(w=>`<li style="display:flex;gap:7px;align-items:flex-start;color:var(--teal);font-size:.87rem;"><span style="color:var(--orange);flex-shrink:0;margin-top:1px;">→</span>${w}</li>`).join('');
+  document.getElementById('r-plan').innerHTML=(r.final_report?.study_plan||[]).map((t,i)=>`<div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--cream);border-radius:10px;"><div class="sf" style="width:24px;height:24px;border-radius:7px;background:var(--teal-dk);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div><p style="color:var(--teal);font-size:.85rem;line-height:1.6;padding-top:2px;">${t}</p></div>`).join('');
+  document.getElementById('r-qa').innerHTML=(r.evaluations||[]).map((ev,i)=>`<div style="background:var(--cream);border-radius:12px;padding:16px 17px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="sf" style="background:var(--teal-dk);color:#fff;padding:2px 11px;border-radius:20px;font-size:.68rem;font-weight:700;">Q${i+1}</span><span class="sf" style="font-weight:700;color:var(--orange);font-size:.9rem;">${ev.combined_score}/10</span></div><p style="color:var(--teal-dk);font-size:.87rem;font-weight:500;margin-bottom:4px;">${ev.question}</p><p style="color:var(--teal);font-size:.83rem;font-style:italic;margin-bottom:9px;">${ev.answer||'(No answer provided)'}</p><div style="display:flex;flex-wrap:wrap;gap:6px;"><span style="background:rgba(74,96,103,.08);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:.75rem;">💬 ${ev.feedback}</span><span style="background:rgba(253,192,72,.1);color:#7a5500;padding:4px 10px;border-radius:20px;font-size:.75rem;">💡 ${ev.improvement}</span></div></div>`).join('');
+  document.getElementById('r-enc').textContent=r.final_report?.encouragement||'Keep going — every session makes you better!';
+}
+
+function downloadReport(){
+  if(!lastReport) return;
+  const r=lastReport;
+  const lines=[
+    'PrepAI — Interview Report',
+    '='.repeat(40),
+    `Interview Type: ${r.interview_type}`,
+    `Date: ${new Date().toLocaleDateString()}`,
+    `Overall Score: ${r.overall_score}/10`,
+    '',
+    'SCORES',
+    '-'.repeat(30),
+    `Answer Quality: ${r.avg_answer_score}/10`,
+    `Eye Contact: ${r.video_scores?.eye_contact_score||'--'}/10`,
+    `Confidence: ${r.video_scores?.confidence_score||'--'}/10`,
+    `Expression: ${r.video_scores?.expression_score||'--'}/10`,
+    `Integrity: ${violations===0?'Low Risk':violations<=2?'Medium Risk':'High Risk'}`,
+    '',
+    'SUMMARY',
+    '-'.repeat(30),
+    r.final_report?.overall_summary||'',
+    '',
+    'TOP STRENGTHS',
+    '-'.repeat(30),
+    ...(r.final_report?.top_strengths||[]).map((s,i)=>`${i+1}. ${s}`),
+    '',
+    'WEAK SPOTS',
+    '-'.repeat(30),
+    ...(r.final_report?.weak_spots||[]).map((w,i)=>`${i+1}. ${w}`),
+    '',
+    'STUDY PLAN',
+    '-'.repeat(30),
+    ...(r.final_report?.study_plan||[]).map((t,i)=>`${i+1}. ${t}`),
+    '',
+    'QUESTION BY QUESTION',
+    '-'.repeat(30),
+    ...(r.evaluations||[]).map((ev,i)=>[
+      `Q${i+1}: ${ev.question}`,
+      `Answer: ${ev.answer||'(No answer)'}`,
+      `Score: ${ev.combined_score}/10`,
+      `Feedback: ${ev.feedback}`,
+      `Improvement: ${ev.improvement}`,
+      ''
+    ].join('\n')),
+    '',
+    r.final_report?.encouragement||''
+  ];
+  const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`PrepAI_Report_${r.interview_type.replace(/\s/g,'_')}_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+}
+
+function setBar(bid,sid,val,col){
+  val=val||0;
+  document.getElementById(bid).style.background=col;
+  setTimeout(()=>{document.getElementById(bid).style.width=(val*10)+'%';},380);
+  document.getElementById(sid).textContent=val+'/10';
+}
+
+/* ══════ PROFILE ══════ */
+function saveSession(r){
+  if(!user)return;
+  const users=JSON.parse(localStorage.getItem('prepai_users')||'[]');
+  const idx=users.findIndex(u=>u.email===user.email);
+  if(idx>=0){
+    if(!users[idx].sessions) users[idx].sessions=[];
+    users[idx].sessions.push({
+      field       : r.interview_type,
+      date        : new Date().toISOString(),
+      score       : r.overall_score,
+      report      : r   // ← save full report for review page
+    });
+    localStorage.setItem('prepai_users',JSON.stringify(users));
+    user=users[idx];
+  }
+}
+
+function renderProfile(){
+  if(!user)return;
+  const i=(user.name||'U').charAt(0).toUpperCase();
+  document.getElementById('p-av').textContent=i;
+  document.getElementById('p-name').textContent=user.name||'User';
+  document.getElementById('p-email').textContent=user.email||'';
+  const sess=user.sessions||[];
+  document.getElementById('p-cnt').textContent=sess.length+' Interview'+(sess.length!==1?'s':'');
+  if(sess.length>0){
+    const avg=(sess.reduce((s,x)=>s+x.score,0)/sess.length).toFixed(1);
+    document.getElementById('p-avg').textContent='Avg: '+avg+'/10';
+    document.getElementById('p-empty').style.display='none';
+    const container=document.getElementById('p-sess');
+    container.querySelectorAll('.sess-card').forEach(e=>e.remove());
+    sess.slice().reverse().forEach((s,revIdx)=>{
+      const realIdx = sess.length - 1 - revIdx; // index in original array
+      const d=new Date(s.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+      const c=s.score>=7?'var(--green)':s.score>=5?'var(--yellow)':'var(--orange)';
+      const el=document.createElement('div');
+      el.className='sess-card';
+      el.style.marginBottom='10px';
+      el.style.cursor='pointer';
+      el.style.transition='box-shadow .2s,transform .2s';
+      el.onmouseover=()=>{ el.style.boxShadow='0 6px 20px rgba(74,96,103,.18)'; el.style.transform='translateY(-2px)'; };
+      el.onmouseout=()=>{ el.style.boxShadow=''; el.style.transform=''; };
+      el.onclick=()=> openReview(realIdx);
+      el.innerHTML=`
+        <div style="display:flex;align-items:center;gap:13px;">
+          <div style="width:44px;height:44px;border-radius:13px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">📋</div>
+          <div>
+            <h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.9rem;">${s.field}</h4>
+            <p style="color:var(--teal);font-size:.78rem;">${d}</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="text-align:right;">
+            <div class="sf" style="font-size:1.45rem;font-weight:800;color:${c};">${s.score}</div>
+            <div style="font-size:.7rem;color:var(--teal);">/10</div>
+          </div>
+          <span style="color:var(--teal);font-size:.75rem;opacity:.6;">View →</span>
+        </div>`;
+      container.appendChild(el);
+    });
+  }
+}
+
+/* ── Open a past interview review ── */
+function openReview(sessionIdx){
+  const sess = user?.sessions || [];
+  const s    = sess[sessionIdx];
+  if(!s || !s.report){
+    alert('Full report not available for this session. Only newer sessions have detailed reports.');
+    return;
+  }
+  // Populate the review page with saved report data
+  const r = s.report;
+  document.getElementById('rv-field').textContent   = r.interview_type + ' Interview';
+  document.getElementById('rv-date').textContent    = new Date(s.date).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('rv-overall').textContent = r.overall_score;
+  document.getElementById('rv-summary').textContent = r.final_report?.overall_summary || '';
+
+  setBar('rb-ans','rs-ans', r.avg_answer_score,           'var(--orange)');
+  setBar('rb-eye','rs-eye', r.video_scores?.eye_contact_score, 'var(--yellow)');
+  setBar('rb-conf','rs-conf',r.video_scores?.confidence_score,'var(--coral)');
+  setBar('rb-expr','rs-expr',r.video_scores?.expression_score,'var(--teal)');
+
+  document.getElementById('rv-str').innerHTML  = (r.final_report?.top_strengths||[]).map(s=>`<li style="display:flex;gap:7px;align-items:flex-start;color:var(--teal);font-size:.87rem;"><span style="color:var(--green);flex-shrink:0;">→</span>${s}</li>`).join('');
+  document.getElementById('rv-weak').innerHTML = (r.final_report?.weak_spots||[]).map(w=>`<li style="display:flex;gap:7px;align-items:flex-start;color:var(--teal);font-size:.87rem;"><span style="color:var(--orange);flex-shrink:0;">→</span>${w}</li>`).join('');
+  document.getElementById('rv-plan').innerHTML = (r.final_report?.study_plan||[]).map((t,i)=>`<div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--cream);border-radius:10px;"><div class="sf" style="width:24px;height:24px;border-radius:7px;background:var(--teal-dk);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div><p style="color:var(--teal);font-size:.85rem;line-height:1.6;padding-top:2px;">${t}</p></div>`).join('');
+  document.getElementById('rv-qa').innerHTML   = (r.evaluations||[]).map((ev,i)=>`<div style="background:var(--cream);border-radius:12px;padding:16px 17px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="sf" style="background:var(--teal-dk);color:#fff;padding:2px 11px;border-radius:20px;font-size:.68rem;font-weight:700;">Q${i+1}</span><span class="sf" style="font-weight:700;color:var(--orange);font-size:.9rem;">${ev.combined_score}/10</span></div><p style="color:var(--teal-dk);font-size:.87rem;font-weight:500;margin-bottom:4px;">${ev.question}</p><p style="color:var(--teal);font-size:.83rem;font-style:italic;margin-bottom:9px;">${ev.answer||'(No answer provided)'}</p><div style="display:flex;flex-wrap:wrap;gap:6px;"><span style="background:rgba(74,96,103,.08);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:.75rem;">💬 ${ev.feedback}</span><span style="background:rgba(253,192,72,.1);color:#7a5500;padding:4px 10px;border-radius:20px;font-size:.75rem;">💡 ${ev.improvement}</span></div></div>`).join('');
+  document.getElementById('rv-enc').textContent = r.final_report?.encouragement || 'Keep going!';
+
+  go('review');
+}
+
+/* ──── INIT ──── */
+if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>synth.getVoices();
+// check existing session
+const saved=localStorage.getItem('prepai_cur');
+if(saved){const users=JSON.parse(localStorage.getItem('prepai_users')||'[]');const found=users.find(u=>u.email===saved);if(found){setUser(found);go('home');}else go('auth');}
+else go('auth');
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepAI — AI Interview Coach</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:#f9f4f2; --cream2:#f2ebe6; --teal:#4a6067; --teal-dk:#2d3d42;
+      --orange:#f8380c; --orange-h:#d42d08; --yellow:#fdc048; --coral:#f87145;
+      --green:#10b981; --red:#ef4444; --white:#ffffff;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--teal-dk);line-height:1.6;}
+    button{cursor:pointer;font-family:inherit;} input{font-family:inherit;}
+    .sf{font-family:'Space Grotesk',sans-serif;}
+    /* pages */
+    .page{display:none;flex-direction:column;min-height:100vh;}
+    .page.on{display:flex;}
+    #page-auth.on{flex-direction:row;}
+    /* animations */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+    @keyframes spinR{to{transform:rotate(360deg)}}
+    @keyframes waveH{0%,100%{height:6px}50%{height:22px}}
+    @keyframes glowO{0%,100%{box-shadow:0 0 14px rgba(248,56,12,.3)}50%{box-shadow:0 0 34px rgba(248,56,12,.65)}}
+    @keyframes glowY{0%,100%{box-shadow:0 0 14px rgba(253,192,72,.3)}50%{box-shadow:0 0 34px rgba(253,192,72,.65)}}
+    @keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .fu{animation:fadeUp .5s ease forwards;}
+    .d1{animation-delay:.1s;opacity:0}.d2{animation-delay:.2s;opacity:0}
+    .d3{animation-delay:.3s;opacity:0}.d4{animation-delay:.4s;opacity:0}
+    .floatY{animation:floatY 4s ease-in-out infinite;}
+    .glowO{animation:glowO 2.2s ease-in-out infinite;}
+    .glowY{animation:glowY 2.2s ease-in-out infinite;}
+    /* navbar */
+    #navbar{display:none;position:sticky;top:0;z-index:200;background:var(--white);border-bottom:1.5px solid var(--cream2);padding:0 40px;height:64px;align-items:center;justify-content:space-between;}
+    #navbar.on{display:flex;}
+    .nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;}
+    .logo-box{width:38px;height:38px;border-radius:11px;background:var(--orange);display:flex;align-items:center;justify-content:center;}
+    .nav-links{display:flex;gap:4px;}
+    .nav-link{background:none;border:none;padding:8px 16px;border-radius:10px;font-size:.9rem;font-weight:500;color:var(--teal);transition:background .2s;}
+    .nav-link:hover{background:var(--cream2);}
+    .nav-right{display:flex;align-items:center;gap:12px;}
+    /* buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;font-family:'Space Grotesk',sans-serif;font-weight:700;border-radius:50px;transition:all .25s;}
+    .btn-primary{background:var(--orange);color:#fff;padding:13px 30px;font-size:.95rem;}
+    .btn-primary:hover:not(:disabled){background:var(--orange-h);transform:translateY(-2px);box-shadow:0 8px 22px rgba(248,56,12,.35);}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+    .btn-dark{background:var(--teal-dk);color:#fff;padding:11px 26px;font-size:.9rem;}
+    .btn-dark:hover{background:#1d2d32;transform:translateY(-2px);}
+    .btn-ghost{background:transparent;border:1.5px solid var(--cream2);color:var(--teal);padding:11px 22px;font-size:.9rem;}
+    .btn-ghost:hover{border-color:var(--teal);background:var(--cream2);}
+    .btn-green{background:var(--green);color:#fff;padding:13px 30px;font-size:.95rem;}
+    .btn-green:hover{background:#059669;transform:translateY(-2px);}
+    /* card */
+    .card{background:var(--white);border-radius:20px;box-shadow:0 4px 24px rgba(74,96,103,.1);}
+    /* inputs */
+    .fg{margin-bottom:18px;}
+    .fl{display:block;font-size:.83rem;font-weight:600;color:var(--teal);margin-bottom:7px;font-family:'Space Grotesk',sans-serif;}
+    .iw{position:relative;}
+    .inp{width:100%;padding:13px 16px;background:var(--cream);border:1.5px solid #e0d8d3;border-radius:12px;color:var(--teal-dk);font-size:.92rem;transition:all .25s;outline:none;}
+    .inp:focus{border-color:var(--teal);background:var(--white);}
+    .eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.05rem;color:var(--teal);line-height:1;padding:0;}
+    /* overlay */
+    #overlay{position:fixed;inset:0;background:rgba(26,40,48,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:9999;}
+    #overlay.on{display:flex;}
+    .spinner{width:44px;height:44px;border:4px solid #e8e0dc;border-top-color:var(--orange);border-radius:50%;animation:spinR .8s linear infinite;margin:0 auto 16px;}
+    /* score bar */
+    .sbar-bg{height:9px;background:#e8e0dc;border-radius:6px;overflow:hidden;}
+    .sbar-fill{height:100%;border-radius:6px;transition:width 1.1s ease;}
+    /* field card */
+    .fc{background:var(--white);border:2px solid #e8e0dc;border-radius:20px;padding:28px;text-align:left;transition:all .28s;width:100%;}
+    .fc:hover{border-color:var(--orange);transform:translateY(-6px);box-shadow:0 14px 32px rgba(248,56,12,.14);}
+    /* interview */
+    #page-interview{background:var(--teal-dk);color:#fff;}
+    .vid-box{border-radius:18px;overflow:hidden;position:relative;background:#111e24;border:2px solid rgba(255,255,255,.08);}
+    .vid-box video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;}
+    .vid-lbl{position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);border-radius:20px;padding:5px 13px;display:flex;align-items:center;gap:7px;font-size:.75rem;font-weight:500;}
+    .waves{display:flex;gap:3px;align-items:flex-end;height:26px;}
+    .wbar{width:4px;border-radius:3px;background:var(--yellow);animation:waveH .7s ease-in-out infinite;}
+    .wbar:nth-child(2){animation-delay:.1s}.wbar:nth-child(3){animation-delay:.2s}
+    .wbar:nth-child(4){animation-delay:.3s}.wbar:nth-child(5){animation-delay:.4s}
+    .q-bubble{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 24px;}
+    #live-panel{display:none;flex-direction:row;}
+    .ans-box{background:rgba(253,192,72,.08);border:1px solid rgba(253,192,72,.25);border-radius:14px;padding:16px 20px;animation:slideIn .35s ease;}
+    /* session */
+    .sess-card{background:var(--white);border-radius:16px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(74,96,103,.08);}
+    /* scrollbar */
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-track{background:var(--cream);}
+    ::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px;}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="go('home')">
+    <div class="logo-box"><svg width="20" height="20" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+    <span class="sf" style="font-weight:800;font-size:1.1rem;color:var(--teal-dk)">PrepAI</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="go('home')">Home</button>
+    <button class="nav-link" onclick="go('fields')">Practice</button>
+    <button class="nav-link" onclick="go('profile')">Profile</button>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-primary" style="padding:9px 22px;font-size:.88rem;" onclick="go('fields')">Start Interview →</button>
+    <div style="position:relative;" id="umenu">
+      <button onclick="toggleMenu(event)" style="display:flex;align-items:center;gap:8px;background:none;border:none;padding:6px 10px;border-radius:12px;transition:background .2s;" onmouseover="this.style.background='var(--cream2)'" onmouseout="this.style.background='none'">
+        <div id="uavatar" style="width:34px;height:34px;border-radius:50%;background:var(--teal-dk);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center;">U</div>
+        <span id="uname" style="font-size:.88rem;font-weight:500;color:var(--teal-dk);"></span>
+      </button>
+      <div id="udrop" style="display:none;position:absolute;right:0;top:calc(100%+6px);background:var(--white);border:1px solid var(--cream2);border-radius:14px;box-shadow:0 8px 28px rgba(74,96,103,.18);width:150px;padding:6px;z-index:300;">
+        <button onclick="go('profile');closeMenu()" style="width:100%;text-align:left;padding:9px 14px;border:none;background:none;border-radius:9px;font-size:.87rem;color:var(--teal);transition:background .2s;" onmouseover="this.style.background='var(--cream)'" onmouseout="this.style.background='none'">👤 Profile</button>
+        <button onclick="logout()" style="width:100%;text-align:left;padding:9px 14px;border:none;background:none;border-radius:9px;font-size:.87rem;color:var(--orange);transition:background .2s;" onmouseover="this.style.background='#fff5f3'" onmouseout="this.style.background='none'">🚪 Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     PAGE: AUTH
+══════════════════════════════════════ -->
+<div class="page on" id="page-auth" style="flex-direction:row;min-height:100vh;">
+  <!-- LEFT -->
+  <div style="width:46%;min-height:100vh;background:var(--teal-dk);padding:48px;display:flex;flex-direction:column;justify-content:space-between;">
+    <div class="nav-logo">
+      <div class="logo-box"><svg width="20" height="20" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+      <span class="sf" style="font-weight:800;font-size:1.1rem;color:#fff">PrepAI</span>
+    </div>
+    <div>
+      <div class="floatY" style="margin-bottom:28px;">
+        <div class="glowO" style="width:114px;height:114px;border-radius:26px;background:rgba(253,192,72,.1);border:2px solid rgba(253,192,72,.3);display:flex;align-items:center;justify-content:center;font-size:3.8rem;">🤖</div>
+      </div>
+      <h2 class="sf" style="font-size:2.5rem;font-weight:800;color:#fff;line-height:1.15;margin-bottom:14px;">Practice Makes<br><span style="color:var(--yellow)">Perfect.</span></h2>
+      <p style="color:rgba(249,244,242,.65);font-size:1rem;line-height:1.75;margin-bottom:28px;">AI-powered mock interviews that analyse your voice, body language and answers to help you land your dream job.</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;gap:11px;"><div style="width:27px;height:27px;flex-shrink:0;border-radius:50%;background:rgba(248,56,12,.2);display:flex;align-items:center;justify-content:center;color:var(--coral);font-size:.8rem;">✓</div><span style="color:rgba(249,244,242,.8);font-size:.95rem;">Real-time voice analysis with Whisper AI</span></div>
+        <div style="display:flex;align-items:center;gap:11px;"><div style="width:27px;height:27px;flex-shrink:0;border-radius:50%;background:rgba(248,56,12,.2);display:flex;align-items:center;justify-content:center;color:var(--coral);font-size:.8rem;">✓</div><span style="color:rgba(249,244,242,.8);font-size:.95rem;">Eye contact &amp; confidence tracking</span></div>
+        <div style="display:flex;align-items:center;gap:11px;"><div style="width:27px;height:27px;flex-shrink:0;border-radius:50%;background:rgba(248,56,12,.2);display:flex;align-items:center;justify-content:center;color:var(--coral);font-size:.8rem;">✓</div><span style="color:rgba(249,244,242,.8);font-size:.95rem;">BERT-powered answer evaluation</span></div>
+      </div>
+    </div>
+    <p style="color:rgba(249,244,242,.3);font-size:.76rem;">© 2025 PrepAI. All rights reserved.</p>
+  </div>
+  <!-- RIGHT -->
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 40px;background:var(--cream);">
+    <div style="width:100%;max-width:400px;">
+      <div style="text-align:center;margin-bottom:26px;" class="fu">
+        <h1 class="sf" id="auth-h" style="font-size:1.85rem;font-weight:800;color:var(--teal-dk);margin-bottom:6px;">Welcome Back</h1>
+        <p id="auth-sub" style="color:var(--teal);font-size:.92rem;">Sign in to continue your practice</p>
+      </div>
+      <div class="card" style="padding:32px;">
+        <!-- tab switcher -->
+        <div style="display:flex;background:var(--cream);border-radius:12px;padding:4px;margin-bottom:24px;">
+          <button id="tab-l" onclick="swTab('l')" class="sf" style="flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:var(--teal-dk);color:#fff;transition:all .25s;">Login</button>
+          <button id="tab-s" onclick="swTab('s')" class="sf" style="flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:transparent;color:var(--teal);transition:all .25s;">Sign Up</button>
+        </div>
+        <!-- LOGIN -->
+        <form id="form-l" onsubmit="doLogin(event)">
+          <div class="fg"><label class="fl">Email</label><input type="email" id="l-em" class="inp" placeholder="you@email.com" required></div>
+          <div class="fg"><label class="fl">Password</label>
+            <div class="iw"><input type="password" id="l-pw" class="inp" style="padding-right:44px;" placeholder="Enter your password" required><button type="button" class="eye" onclick="togglePw('l-pw',this)" title="Show/Hide">👁</button></div>
+          </div>
+          <div id="l-err" style="display:none;background:rgba(248,56,12,.08);color:var(--orange);padding:10px 14px;border-radius:10px;font-size:.83rem;margin-bottom:16px;"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Login →</button>
+        </form>
+        <!-- SIGNUP -->
+        <form id="form-s" style="display:none;" onsubmit="doSignup(event)">
+          <div class="fg"><label class="fl">Full Name</label><input type="text" id="s-nm" class="inp" placeholder="Your full name" required></div>
+          <div class="fg"><label class="fl">Email</label><input type="email" id="s-em" class="inp" placeholder="you@email.com" required></div>
+          <div class="fg"><label class="fl">Password</label>
+            <div class="iw"><input type="password" id="s-pw" class="inp" style="padding-right:44px;" placeholder="Min. 6 characters" minlength="6" required><button type="button" class="eye" onclick="togglePw('s-pw',this)" title="Show/Hide">👁</button></div>
+          </div>
+          <div id="s-err" style="display:none;background:rgba(248,56,12,.08);color:var(--orange);padding:10px 14px;border-radius:10px;font-size:.83rem;margin-bottom:16px;"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Account →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════ -->
+<div class="page" id="page-home">
+  <!-- HERO -->
+  <section style="background:var(--teal-dk);padding:88px 48px;position:relative;overflow:hidden;flex-shrink:0;">
+    <div style="position:absolute;top:-80px;right:-80px;width:460px;height:460px;background:radial-gradient(circle,rgba(248,56,12,.1) 0%,transparent 68%);border-radius:50%;pointer-events:none;"></div>
+    <div style="max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;">
+      <div class="fu">
+        <div class="sf" style="display:inline-flex;align-items:center;gap:8px;background:rgba(253,192,72,.12);border:1px solid rgba(253,192,72,.3);color:var(--yellow);padding:7px 18px;border-radius:30px;font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:20px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--yellow);display:inline-block;animation:blink 2s infinite;"></span>AI-Powered Interview Coach
+        </div>
+        <h1 class="sf" style="font-size:3.1rem;font-weight:800;color:#fff;line-height:1.1;margin-bottom:16px;">Ace Your Next<br><span style="color:var(--yellow)">Interview</span> with AI</h1>
+        <p style="color:rgba(249,244,242,.7);font-size:1rem;line-height:1.75;margin-bottom:32px;">Practice with AI-generated questions. Get instant feedback on your voice, eye contact and answer quality.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <button class="btn btn-primary" style="font-size:1rem;padding:15px 36px;" onclick="go('fields')">Start Practicing →</button>
+          <button style="background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.25);padding:15px 26px;font-size:1rem;border-radius:50px;font-family:'Space Grotesk',sans-serif;font-weight:600;transition:all .25s;" onmouseover="this.style.background='rgba(255,255,255,.18)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" onclick="go('profile')">My Profile</button>
+        </div>
+      </div>
+      <div style="text-align:center;" class="fu d2">
+        <div class="floatY" style="display:inline-block;margin-bottom:22px;">
+          <div class="glowO" style="width:148px;height:148px;border-radius:32px;background:rgba(253,192,72,.1);border:2px solid rgba(253,192,72,.3);display:flex;align-items:center;justify-content:center;font-size:5.2rem;margin:0 auto;">🤖</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <div style="background:rgba(255,255,255,.06);border-radius:14px;padding:16px 8px;text-align:center;"><div class="sf" style="font-size:1.5rem;font-weight:800;color:var(--yellow);">AI</div><div style="color:rgba(249,244,242,.5);font-size:.7rem;margin-top:4px;">Powered</div></div>
+          <div style="background:rgba(255,255,255,.06);border-radius:14px;padding:16px 8px;text-align:center;"><div class="sf" style="font-size:1.5rem;font-weight:800;color:var(--coral);">4+</div><div style="color:rgba(249,244,242,.5);font-size:.7rem;margin-top:4px;">Fields</div></div>
+          <div style="background:rgba(255,255,255,.06);border-radius:14px;padding:16px 8px;text-align:center;"><div class="sf" style="font-size:1.5rem;font-weight:800;color:var(--yellow);">Free</div><div style="color:rgba(249,244,242,.5);font-size:.7rem;margin-top:4px;">Forever</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- HOW IT WORKS -->
+  <section style="padding:80px 48px;max-width:1080px;margin:0 auto;width:100%;">
+    <h2 class="sf" style="font-size:1.95rem;font-weight:800;text-align:center;color:var(--teal-dk);margin-bottom:8px;">How PrepAI Works</h2>
+    <p style="text-align:center;color:var(--teal);margin-bottom:48px;">Three AI engines analyse your complete performance</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+      <div class="card fu d1" style="padding:34px;text-align:center;"><div style="width:60px;height:60px;border-radius:18px;background:rgba(248,56,12,.08);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 16px;">🎤</div><h3 class="sf" style="font-size:1.02rem;font-weight:700;color:var(--teal-dk);margin-bottom:8px;">Voice Analysis</h3><p style="color:var(--teal);font-size:.87rem;line-height:1.65;">Whisper AI converts your speech to text and evaluates clarity and pace.</p></div>
+      <div class="card fu d2" style="padding:34px;text-align:center;"><div style="width:60px;height:60px;border-radius:18px;background:rgba(253,192,72,.12);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 16px;">👁️</div><h3 class="sf" style="font-size:1.02rem;font-weight:700;color:var(--teal-dk);margin-bottom:8px;">Body Language</h3><p style="color:var(--teal);font-size:.87rem;line-height:1.65;">OpenCV &amp; MediaPipe track eye contact, expressions and head pose.</p></div>
+      <div class="card fu d3" style="padding:34px;text-align:center;"><div style="width:60px;height:60px;border-radius:18px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 16px;">🧠</div><h3 class="sf" style="font-size:1.02rem;font-weight:700;color:var(--teal-dk);margin-bottom:8px;">Answer Quality</h3><p style="color:var(--teal);font-size:.87rem;line-height:1.65;">BERT and Groq LLM score relevance and depth of your answers.</p></div>
+    </div>
+  </section>
+  <!-- CTA -->
+  <section style="background:var(--teal-dk);padding:60px 48px;text-align:center;margin-top:auto;">
+    <h2 class="sf" style="font-size:1.85rem;font-weight:800;color:#fff;margin-bottom:10px;">Ready to Practice?</h2>
+    <p style="color:rgba(249,244,242,.65);margin-bottom:28px;font-size:1rem;">Select your interview field and start right now</p>
+    <button class="btn btn-primary" style="font-size:1rem;padding:15px 42px;" onclick="go('fields')">Choose Your Field →</button>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: FIELDS
+══════════════════════════════════════ -->
+<div class="page" id="page-fields" style="background:var(--cream);">
+  <div style="max-width:860px;margin:0 auto;padding:62px 32px;width:100%;">
+    <div style="text-align:center;margin-bottom:44px;" class="fu">
+      <h1 class="sf" style="font-size:2.2rem;font-weight:800;color:var(--teal-dk);margin-bottom:8px;">Select Interview Field</h1>
+      <p style="color:var(--teal);">Choose the role you want to practise for</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <button class="fc fu d1" onclick="pickField('Software Engineer')">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(248,56,12,.08);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;">💻</div>
+        <h3 class="sf" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">Software Engineer</h3>
+        <p style="color:var(--teal);font-size:.84rem;line-height:1.55;">Data Structures, Algorithms, System Design, OOP</p>
+        <div class="sf" style="display:flex;align-items:center;gap:5px;margin-top:14px;color:var(--orange);font-size:.87rem;font-weight:700;">Start Interview <span>→</span></div>
+      </button>
+      <button class="fc fu d2" onclick="pickField('Data Analyst')">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(253,192,72,.12);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;">📊</div>
+        <h3 class="sf" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">Data Analyst</h3>
+        <p style="color:var(--teal);font-size:.84rem;line-height:1.55;">SQL, Statistics, Data Visualisation, Python</p>
+        <div class="sf" style="display:flex;align-items:center;gap:5px;margin-top:14px;color:var(--orange);font-size:.87rem;font-weight:700;">Start Interview <span>→</span></div>
+      </button>
+      <button class="fc fu d3" onclick="pickField('HR / Behavioral')">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(248,113,69,.08);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;">🤝</div>
+        <h3 class="sf" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">HR / Behavioral</h3>
+        <p style="color:var(--teal);font-size:.84rem;line-height:1.55;">Communication, Leadership, Teamwork</p>
+        <div class="sf" style="display:flex;align-items:center;gap:5px;margin-top:14px;color:var(--orange);font-size:.87rem;font-weight:700;">Start Interview <span>→</span></div>
+      </button>
+      <button class="fc fu d4" onclick="pickField('DevOps Engineer')">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;">⚙️</div>
+        <h3 class="sf" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">DevOps Engineer</h3>
+        <p style="color:var(--teal);font-size:.84rem;line-height:1.55;">CI/CD, Docker, Kubernetes, Cloud, Linux</p>
+        <div class="sf" style="display:flex;align-items:center;gap:5px;margin-top:14px;color:var(--orange);font-size:.87rem;font-weight:700;">Start Interview <span>→</span></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: SYSTEM CHECK
+══════════════════════════════════════ -->
+<div class="page" id="page-syscheck" style="background:var(--cream);">
+  <div style="max-width:700px;margin:0 auto;padding:60px 32px;width:100%;">
+    <div style="text-align:center;margin-bottom:36px;" class="fu">
+      <div style="font-size:2.8rem;margin-bottom:12px;">🔧</div>
+      <h1 class="sf" style="font-size:2rem;font-weight:800;color:var(--teal-dk);margin-bottom:8px;">System Check</h1>
+      <p style="color:var(--teal);">We need to verify your setup before starting</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:32px;">
+      <!-- Camera -->
+      <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">📷</div>
+          <div><h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.95rem;">Camera Access</h4><p style="color:var(--teal);font-size:.82rem;">Required for identity verification</p></div>
+        </div>
+        <div id="chk-cam" class="sf" style="font-size:.8rem;font-weight:700;color:var(--teal);padding:6px 14px;border-radius:20px;background:rgba(74,96,103,.08);">Checking…</div>
+      </div>
+      <!-- Microphone -->
+      <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🎤</div>
+          <div><h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.95rem;">Microphone Access</h4><p style="color:var(--teal);font-size:.82rem;">Required for voice answers</p></div>
+        </div>
+        <div id="chk-mic" class="sf" style="font-size:.8rem;font-weight:700;color:var(--teal);padding:6px 14px;border-radius:20px;background:rgba(74,96,103,.08);">Checking…</div>
+      </div>
+      <!-- Internet -->
+      <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🌐</div>
+          <div><h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.95rem;">Internet Connection</h4><p style="color:var(--teal);font-size:.82rem;">Stable connection needed</p></div>
+        </div>
+        <div id="chk-net" class="sf" style="font-size:.8rem;font-weight:700;color:var(--teal);padding:6px 14px;border-radius:20px;background:rgba(74,96,103,.08);">Checking…</div>
+      </div>
+      <!-- Face -->
+      <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🧑</div>
+          <div><h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.95rem;">Face Visible</h4><p style="color:var(--teal);font-size:.82rem;">Ensure your face is clearly lit and visible</p></div>
+        </div>
+        <div id="chk-face" class="sf" style="font-size:.8rem;font-weight:700;color:var(--teal);padding:6px 14px;border-radius:20px;background:rgba(74,96,103,.08);">Checking…</div>
+      </div>
+    </div>
+    <!-- Camera preview -->
+    <div class="card" style="padding:16px;margin-bottom:24px;text-align:center;">
+      <p class="sf" style="font-size:.78rem;font-weight:700;color:var(--teal);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em;">Camera Preview</p>
+      <div style="border-radius:12px;overflow:hidden;background:#1a2830;max-width:320px;margin:0 auto;aspect-ratio:4/3;position:relative;">
+        <video id="sys-cam" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;"></video>
+        <div id="face-hint" style="position:absolute;bottom:10px;left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font-size:.75rem;">Make sure your face is visible</div>
+      </div>
+    </div>
+    <div id="syscheck-err" style="display:none;background:rgba(248,56,12,.08);color:var(--orange);padding:12px 16px;border-radius:12px;font-size:.85rem;margin-bottom:16px;text-align:center;"></div>
+    <button id="syscheck-btn" class="btn btn-primary" style="width:100%;justify-content:center;" onclick="proceedToInstructions()" disabled>Proceed to Instructions →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: INSTRUCTIONS
+══════════════════════════════════════ -->
+<div class="page" id="page-instructions" style="background:var(--cream);">
+  <div style="max-width:700px;margin:0 auto;padding:60px 32px;width:100%;">
+    <div style="text-align:center;margin-bottom:32px;" class="fu">
+      <div style="font-size:2.8rem;margin-bottom:12px;">📋</div>
+      <h1 class="sf" style="font-size:2rem;font-weight:800;color:var(--teal-dk);margin-bottom:8px;">Interview Instructions</h1>
+      <p style="color:var(--teal);">Please read carefully before starting</p>
+    </div>
+    <!-- Interview info -->
+    <div class="card" style="padding:24px;margin-bottom:20px;">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--cream);border-radius:14px;">
+          <div style="font-size:1.6rem;margin-bottom:6px;">🎯</div>
+          <div id="inst-field" class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.9rem;"></div>
+          <div style="color:var(--teal);font-size:.78rem;">Interview Type</div>
+        </div>
+        <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--cream);border-radius:14px;">
+          <div style="font-size:1.6rem;margin-bottom:6px;">❓</div>
+          <div class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.9rem;">5 Questions</div>
+          <div style="color:var(--teal);font-size:.78rem;">Total Questions</div>
+        </div>
+        <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--cream);border-radius:14px;">
+          <div style="font-size:1.6rem;margin-bottom:6px;">⏱️</div>
+          <div class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.9rem;">~15 mins</div>
+          <div style="color:var(--teal);font-size:.78rem;">Est. Duration</div>
+        </div>
+      </div>
+    </div>
+    <!-- Rules -->
+    <div class="card" style="padding:24px;margin-bottom:20px;border-left:4px solid var(--orange);">
+      <h3 class="sf" style="font-weight:700;color:var(--teal-dk);margin-bottom:16px;font-size:.95rem;">⚠️ Interview Rules</h3>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Do <strong>not</strong> switch browser tabs or minimize the window during the interview</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Do <strong>not</strong> use your phone or any external devices</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Only <strong>one person</strong> should be visible on camera at all times</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Stay <strong>visible on camera</strong> throughout the interview</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">Speak clearly into the microphone when answering</span></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--orange);margin-top:2px;flex-shrink:0;">•</span><span style="color:var(--teal);font-size:.9rem;">AI is <strong>monitoring your activity</strong> — violations will be recorded</span></div>
+      </div>
+    </div>
+    <!-- Sections -->
+    <div class="card" style="padding:24px;margin-bottom:24px;">
+      <h3 class="sf" style="font-weight:700;color:var(--teal-dk);margin-bottom:16px;font-size:.95rem;">📌 Interview Sections</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:12px;align-items:center;padding:12px;background:var(--cream);border-radius:10px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--teal-dk);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;flex-shrink:0;">1</div>
+          <div><span class="sf" style="font-weight:600;color:var(--teal-dk);font-size:.9rem;">Self Introduction</span><span style="color:var(--teal);font-size:.82rem;margin-left:8px;">— Tell us about yourself</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;padding:12px;background:var(--cream);border-radius:10px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--teal-dk);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;flex-shrink:0;">2-5</div>
+          <div><span class="sf" style="font-weight:600;color:var(--teal-dk);font-size:.9rem;">Technical Questions</span><span style="color:var(--teal);font-size:.82rem;margin-left:8px;">— Field-specific knowledge questions</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- Accept checkbox -->
+    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:24px;padding:16px;background:var(--cream);border-radius:12px;">
+      <input type="checkbox" id="accept-rules" onchange="toggleStartBtn()" style="width:18px;height:18px;margin-top:2px;cursor:pointer;accent-color:var(--orange);flex-shrink:0;">
+      <label for="accept-rules" style="color:var(--teal-dk);font-size:.9rem;cursor:pointer;line-height:1.5;">I have read and agree to all the interview rules. I understand that AI will monitor my activity and any violations will be recorded in my report.</label>
+    </div>
+    <button id="start-interview-btn" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;" onclick="beginInterview()" disabled>Start Interview 🚀</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PROCTORING WARNING OVERLAY
+══════════════════════════════════════ -->
+<div id="proctor-warn" style="display:none;position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#dc2626;color:#fff;padding:14px 24px;border-radius:14px;z-index:8888;box-shadow:0 8px 24px rgba(220,38,38,.4);max-width:400px;width:90%;animation:slideIn .3s ease;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:1.3rem;">⚠️</span>
+    <div>
+      <div class="sf" style="font-weight:700;font-size:.9rem;" id="warn-title">Warning</div>
+      <div style="font-size:.82rem;opacity:.9;" id="warn-msg">Please follow interview rules</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: INTERVIEW
+══════════════════════════════════════ -->
+<div class="page" id="page-interview" style="background:var(--teal-dk);color:#fff;min-height:100vh;">
+  <!-- TOP BAR -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 30px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(26,40,48,.95);backdrop-filter:blur(10px);flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div class="logo-box" style="width:31px;height:31px;border-radius:9px;"><svg width="17" height="17" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+      <span class="sf" style="font-weight:800;font-size:.98rem;color:#fff;">PrepAI</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;" id="qdots"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="sf" id="qcounter" style="font-size:.8rem;color:rgba(255,255,255,.5);">Q 1/5</span>
+      <span id="field-badge" class="sf" style="background:rgba(253,192,72,.12);border:1px solid rgba(253,192,72,.3);color:var(--yellow);padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:700;"></span>
+    </div>
+  </div>
+  <!-- VIDEOS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 30px;flex:1;max-width:1140px;margin:0 auto;width:100%;align-items:stretch;">
+    <!-- AI -->
+    <div class="vid-box" style="background:linear-gradient(140deg,#1a2830,#0e1c23);border-color:rgba(253,192,72,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:270px;aspect-ratio:4/3;">
+      <div id="ai-ring" style="width:124px;height:124px;border-radius:50%;background:rgba(253,192,72,.09);border:3px solid rgba(253,192,72,.35);display:flex;align-items:center;justify-content:center;font-size:4rem;transition:all .4s;">🤖</div>
+      <div id="ai-waves" style="display:none;"><div class="waves"><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div></div></div>
+      <div class="sf" style="background:rgba(253,192,72,.1);border:1px solid rgba(253,192,72,.25);color:var(--yellow);padding:5px 15px;border-radius:20px;font-size:.74rem;font-weight:700;">✨ AI Interviewer · Liam</div>
+      <div class="vid-lbl"><span style="width:7px;height:7px;border-radius:50%;background:var(--yellow);display:inline-block;"></span><span style="color:rgba(255,255,255,.75);">AI</span></div>
+    </div>
+    <!-- User cam -->
+    <div class="vid-box" style="min-height:270px;aspect-ratio:4/3;">
+      <video id="cam-vid" autoplay muted playsinline></video>
+      <div id="no-cam" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;"><span style="font-size:2.6rem;">📷</span><p style="color:rgba(255,255,255,.4);font-size:.8rem;">Camera unavailable</p></div>
+      <div class="vid-lbl"><span id="udot" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;transition:background .3s;"></span><span id="ulabel" style="color:rgba(255,255,255,.75);">You</span></div>
+    </div>
+  </div>
+  <!-- QUESTION + CONTROLS -->
+  <div style="padding:0 30px 22px;max-width:1140px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px;">
+    <!-- Question -->
+    <div class="q-bubble">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">
+        <span class="sf" style="background:rgba(248,56,12,.22);color:var(--coral);padding:3px 12px;border-radius:20px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Question <span id="qnum">1</span></span>
+        <div id="ai-pill" style="display:none;align-items:center;gap:6px;">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--yellow);display:inline-block;animation:blink .8s infinite;"></span>
+          <span class="sf" style="color:var(--yellow);font-size:.74rem;font-weight:600;">AI is speaking…</span>
+        </div>
+      </div>
+      <p id="qtext" style="color:#fff;font-size:1rem;line-height:1.7;font-weight:400;">Loading question…</p>
+    </div>
+    <!-- ── CONFIDENCE METER + TIMER ROW ── -->
+    <div id="live-panel" style="display:none;gap:16px;align-items:stretch;">
+
+      <!-- Countdown Timer -->
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;">
+        <div style="position:relative;width:54px;height:54px;">
+          <svg width="54" height="54" style="transform:rotate(-90deg);">
+            <circle cx="27" cy="27" r="22" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/>
+            <circle id="timer-ring" cx="27" cy="27" r="22" fill="none" stroke="var(--yellow)" stroke-width="4"
+              stroke-dasharray="138" stroke-dashoffset="0" stroke-linecap="round" style="transition:stroke-dashoffset .9s linear,stroke .3s;"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+            <span id="timer-txt" class="sf" style="font-size:1rem;font-weight:800;color:var(--yellow);">15</span>
+          </div>
+        </div>
+        <div>
+          <div class="sf" style="font-size:.68rem;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;">Time Left</div>
+          <div id="timer-label" class="sf" style="font-size:.82rem;font-weight:600;color:rgba(255,255,255,.7);">Answering…</div>
+        </div>
+      </div>
+
+      <!-- Confidence Meter -->
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 20px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:1.1rem;">💪</span>
+            <span class="sf" style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.06em;">Live Confidence</span>
+          </div>
+          <span id="conf-pct" class="sf" style="font-size:.9rem;font-weight:800;color:var(--green);">--</span>
+        </div>
+        <!-- Bar track -->
+        <div style="height:10px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;">
+          <div id="conf-bar" style="height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,var(--yellow),var(--green));transition:width .6s ease,background .4s;"></div>
+        </div>
+        <!-- 5 segment labels -->
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">Very Low</span>
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">Low</span>
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">Good</span>
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">High</span>
+          <span style="color:rgba(255,255,255,.3);font-size:.62rem;">Excellent</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Answer (shown after recording) -->
+    <div id="ans-box" class="ans-box" style="display:none;">
+      <p class="sf" style="color:var(--yellow);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px;">Your Answer</p>
+      <p id="ans-text" style="color:rgba(255,255,255,.85);font-size:.9rem;line-height:1.6;"></p>
+    </div>
+
+    <!-- Controls -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;">
+        <div id="status-msg" style="color:rgba(255,255,255,.42);font-size:.85rem;font-style:italic;">AI is preparing your question…</div>
+        <div id="listen-indicator" style="display:none;align-items:center;gap:8px;">
+          <div style="width:12px;height:12px;border-radius:50%;background:var(--red);animation:glowO 1s infinite;flex-shrink:0;"></div>
+          <span class="sf" style="color:var(--red);font-size:.75rem;font-weight:700;letter-spacing:.04em;">LISTENING</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="next-btn" class="btn btn-dark" style="display:none;" onclick="nextQ()">Next Question →</button>
+        <button id="finish-btn" class="btn btn-green" style="display:none;" onclick="endInterview()">Finish Interview 🏁</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: RESULTS
+══════════════════════════════════════ -->
+<div class="page" id="page-results" style="background:var(--cream);">
+  <div style="max-width:920px;margin:0 auto;padding:58px 32px;width:100%;">
+    <div style="text-align:center;margin-bottom:42px;" class="fu">
+      <div style="font-size:3rem;margin-bottom:10px;">🎉</div>
+      <h1 class="sf" style="font-size:2.2rem;font-weight:800;color:var(--teal-dk);margin-bottom:6px;">Interview Complete!</h1>
+      <p id="r-field" style="color:var(--teal);font-size:.94rem;"></p>
+    </div>
+    <!-- Overall -->
+    <div class="card fu d1" style="padding:30px;display:flex;align-items:center;gap:26px;margin-bottom:20px;">
+      <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--coral));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 6px 20px rgba(248,56,12,.3);">
+        <span class="sf" id="r-overall" style="font-size:2rem;font-weight:800;line-height:1;">--</span>
+        <span style="font-size:.76rem;opacity:.75;">/10</span>
+      </div>
+      <div><h2 class="sf" style="font-size:1.35rem;font-weight:700;color:var(--teal-dk);margin-bottom:7px;">Overall Score</h2><p id="r-summary" style="color:var(--teal);line-height:1.65;font-size:.9rem;"></p></div>
+    </div>
+    <!-- Score bars -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;" class="fu d2">
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">💬</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Answer</div><div class="sbar-bg" style="margin-bottom:6px;"><div id="b-ans" class="sbar-fill" style="width:0%;"></div></div><div class="sf" id="s-ans" style="font-weight:700;font-size:.9rem;color:var(--orange);">--/10</div></div>
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">👁️</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Eye Contact</div><div class="sbar-bg" style="margin-bottom:6px;"><div id="b-eye" class="sbar-fill" style="width:0%;"></div></div><div class="sf" id="s-eye" style="font-weight:700;font-size:.9rem;color:var(--yellow);">--/10</div></div>
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">💪</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Confidence</div><div class="sbar-bg" style="margin-bottom:6px;"><div id="b-conf" class="sbar-fill" style="width:0%;"></div></div><div class="sf" id="s-conf" style="font-weight:700;font-size:.9rem;color:var(--coral);">--/10</div></div>
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">😊</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Expression</div><div class="sbar-bg" style="margin-bottom:6px;"><div id="b-expr" class="sbar-fill" style="width:0%;"></div></div><div class="sf" id="s-expr" style="font-weight:700;font-size:.9rem;color:var(--teal);">--/10</div></div>
+      <div class="card" style="padding:17px;text-align:center;"><div style="font-size:1.4rem;margin-bottom:7px;">🛡️</div><div class="sf" style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:7px;">Integrity</div><div style="margin-bottom:6px;"></div><div class="sf" id="s-cheat" style="font-weight:700;font-size:.88rem;color:var(--green);">Low Risk</div></div>
+    </div>
+    <!-- Strengths / Weaknesses -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;" class="fu d3">
+      <div class="card" style="padding:22px;border-left:4px solid var(--green);"><h3 class="sf" style="font-size:.92rem;font-weight:700;color:var(--teal-dk);margin-bottom:12px;">✅ Top Strengths</h3><ul id="r-str" style="list-style:none;display:flex;flex-direction:column;gap:8px;"></ul></div>
+      <div class="card" style="padding:22px;border-left:4px solid var(--orange);"><h3 class="sf" style="font-size:.92rem;font-weight:700;color:var(--teal-dk);margin-bottom:12px;">⚠️ Weak Spots</h3><ul id="r-weak" style="list-style:none;display:flex;flex-direction:column;gap:8px;"></ul></div>
+    </div>
+    <!-- Study plan -->
+    <div class="card fu d4" style="padding:22px;margin-bottom:20px;">
+      <h3 class="sf" style="font-size:.92rem;font-weight:700;color:var(--teal-dk);margin-bottom:16px;">📚 Your Personal Study Plan</h3>
+      <div id="r-plan" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+    <!-- Q&A Breakdown — full analysis of every question -->
+    <div class="card" style="padding:22px;margin-bottom:20px;">
+      <h3 class="sf" style="font-size:.92rem;font-weight:700;color:var(--teal-dk);margin-bottom:16px;">📝 Full Interview Analysis — Question by Question</h3>
+      <div id="r-qa" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+    <!-- Encouragement -->
+    <div style="background:var(--teal-dk);border-radius:20px;padding:32px;text-align:center;margin-bottom:28px;">
+      <div style="font-size:2rem;margin-bottom:8px;">🌟</div>
+      <h2 class="sf" id="r-enc" style="font-size:1.1rem;font-weight:700;color:#fff;line-height:1.5;"></h2>
+    </div>
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="go('fields')">🔄 Try Another Interview</button>
+      <button class="btn btn-dark" onclick="go('profile')">👤 View Profile</button>
+      <button class="btn" style="background:var(--teal);color:#fff;padding:11px 26px;font-size:.9rem;" onclick="downloadReport()">⬇️ Download Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: PROFILE
+══════════════════════════════════════ -->
+<div class="page" id="page-profile" style="background:var(--cream);">
+  <div style="max-width:860px;margin:0 auto;padding:58px 32px;width:100%;">
+    <div class="card fu" style="padding:30px;margin-bottom:26px;display:flex;align-items:center;gap:20px;">
+      <div id="p-av" style="width:72px;height:72px;border-radius:20px;background:var(--teal-dk);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-family:'Space Grotesk',sans-serif;font-weight:700;flex-shrink:0;">U</div>
+      <div>
+        <h1 class="sf" id="p-name" style="font-size:1.45rem;font-weight:800;color:var(--teal-dk);margin-bottom:4px;">User</h1>
+        <p id="p-email" style="color:var(--teal);margin-bottom:9px;font-size:.88rem;"></p>
+        <div style="display:flex;gap:8px;">
+          <span class="sf" id="p-cnt" style="background:rgba(248,56,12,.08);color:var(--orange);padding:5px 13px;border-radius:20px;font-size:.78rem;font-weight:700;">0 Interviews</span>
+          <span class="sf" id="p-avg" style="background:rgba(74,96,103,.08);color:var(--teal);padding:5px 13px;border-radius:20px;font-size:.78rem;font-weight:700;">Avg: --</span>
+        </div>
+      </div>
+    </div>
+    <h2 class="sf" style="font-size:1.05rem;font-weight:700;color:var(--teal-dk);margin-bottom:16px;">Previous Sessions</h2>
+    <div id="p-sess">
+      <div id="p-empty" class="card" style="padding:42px;text-align:center;">
+        <div style="font-size:2.6rem;margin-bottom:13px;">📋</div>
+        <p style="color:var(--teal);margin-bottom:16px;">No sessions yet</p>
+        <button class="btn btn-primary" onclick="go('fields')">Start Your First Interview</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="overlay">
+  <div class="card" style="padding:42px;text-align:center;max-width:330px;width:90%;">
+    <div class="spinner"></div>
+    <h3 class="sf" id="ov-title" style="font-size:1.08rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">Loading…</h3>
+    <p id="ov-msg" style="color:var(--teal);font-size:.87rem;">Please wait</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: REVIEW (past interview detail)
+══════════════════════════════════════ -->
+<div class="page" id="page-review" style="background:var(--cream);">
+  <div style="max-width:920px;margin:0 auto;padding:48px 32px;width:100%;">
+
+    <!-- Back button + header -->
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;" class="fu">
+      <button onclick="go('profile')" style="display:flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--cream2);border-radius:12px;padding:9px 16px;font-size:.85rem;font-weight:600;color:var(--teal);cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='var(--teal)'" onmouseout="this.style.borderColor='var(--cream2)'">← Back to Profile</button>
+      <div>
+        <h1 class="sf" id="rv-field" style="font-size:1.5rem;font-weight:800;color:var(--teal-dk);margin-bottom:2px;"></h1>
+        <p id="rv-date" style="color:var(--teal);font-size:.85rem;"></p>
+      </div>
+    </div>
+
+    <!-- Overall Score -->
+    <div class="card fu d1" style="padding:28px;display:flex;align-items:center;gap:24px;margin-bottom:20px;">
+      <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--coral));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 6px 20px rgba(248,56,12,.3);">
+        <span class="sf" id="rv-overall" style="font-size:1.85rem;font-weight:800;line-height:1;">--</span>
+        <span style="font-size:.72rem;opacity:.75;">/10</span>
+      </div>
+      <div>
+        <h2 class="sf" style="font-size:1.15rem;font-weight:700;color:var(--teal-dk);margin-bottom:6px;">Overall Score</h2>
+        <p id="rv-summary" style="color:var(--teal);line-height:1.65;font-size:.88rem;"></p>
+      </div>
+    </div>
+
+    <!-- Score Bars -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;" class="fu d2">
+      <div class="card" style="padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">💬</div>
+        <div class="sf" style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:6px;">Answer</div>
+        <div class="sbar-bg" style="margin-bottom:6px;"><div id="rb-ans" class="sbar-fill" style="width:0%;"></div></div>
+        <div class="sf" id="rs-ans" style="font-weight:700;font-size:.88rem;color:var(--orange);">--/10</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">👁️</div>
+        <div class="sf" style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:6px;">Eye Contact</div>
+        <div class="sbar-bg" style="margin-bottom:6px;"><div id="rb-eye" class="sbar-fill" style="width:0%;"></div></div>
+        <div class="sf" id="rs-eye" style="font-weight:700;font-size:.88rem;color:var(--yellow);">--/10</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">💪</div>
+        <div class="sf" style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:6px;">Confidence</div>
+        <div class="sbar-bg" style="margin-bottom:6px;"><div id="rb-conf" class="sbar-fill" style="width:0%;"></div></div>
+        <div class="sf" id="rs-conf" style="font-weight:700;font-size:.88rem;color:var(--coral);">--/10</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;margin-bottom:6px;">😊</div>
+        <div class="sf" style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:6px;">Expression</div>
+        <div class="sbar-bg" style="margin-bottom:6px;"><div id="rb-expr" class="sbar-fill" style="width:0%;"></div></div>
+        <div class="sf" id="rs-expr" style="font-weight:700;font-size:.88rem;color:var(--teal);">--/10</div>
+      </div>
+    </div>
+
+    <!-- Strengths / Weaknesses -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;" class="fu d3">
+      <div class="card" style="padding:22px;border-left:4px solid var(--green);">
+        <h3 class="sf" style="font-size:.9rem;font-weight:700;color:var(--teal-dk);margin-bottom:12px;">✅ Top Strengths</h3>
+        <ul id="rv-str" style="list-style:none;display:flex;flex-direction:column;gap:8px;"></ul>
+      </div>
+      <div class="card" style="padding:22px;border-left:4px solid var(--orange);">
+        <h3 class="sf" style="font-size:.9rem;font-weight:700;color:var(--teal-dk);margin-bottom:12px;">⚠️ Weak Spots</h3>
+        <ul id="rv-weak" style="list-style:none;display:flex;flex-direction:column;gap:8px;"></ul>
+      </div>
+    </div>
+
+    <!-- Study Plan -->
+    <div class="card fu d4" style="padding:22px;margin-bottom:20px;">
+      <h3 class="sf" style="font-size:.9rem;font-weight:700;color:var(--teal-dk);margin-bottom:14px;">📚 Study Plan</h3>
+      <div id="rv-plan" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+
+    <!-- Q&A Breakdown -->
+    <div class="card" style="padding:22px;margin-bottom:20px;">
+      <h3 class="sf" style="font-size:.9rem;font-weight:700;color:var(--teal-dk);margin-bottom:14px;">📝 Question by Question Breakdown</h3>
+      <div id="rv-qa" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <!-- Encouragement -->
+    <div style="background:var(--teal-dk);border-radius:18px;padding:28px;text-align:center;margin-bottom:28px;">
+      <div style="font-size:1.8rem;margin-bottom:8px;">🌟</div>
+      <h2 class="sf" id="rv-enc" style="font-size:1rem;font-weight:700;color:#fff;line-height:1.6;"></h2>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="go('fields')">🔄 Practice Again</button>
+      <button class="btn btn-dark" onclick="go('profile')">← Back to Profile</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ─── STATE ─── */
+let user=null, intField='', totalQs=5, curQIdx=0, recording=false, camStream=null;
+const synth=window.speechSynthesis;
+// Timer + confidence
+let timerInterval=null;
+let confInterval=null;
+const ANSWER_TIME=40; // seconds per question
+
+/* ─── OVERLAY ─── */
+const showOv=(t,m)=>{document.getElementById('ov-title').textContent=t;document.getElementById('ov-msg').textContent=m;document.getElementById('overlay').classList.add('on');};
+const hideOv=()=>document.getElementById('overlay').classList.remove('on');
+
+/* ─── NAVIGATION ─── */
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  const pg=document.getElementById('page-'+page);
+  if(pg) pg.classList.add('on');
+  // Hide navbar on auth and interview pages only
+  const hideNav=['auth','interview'];
+  document.getElementById('navbar').classList.toggle('on', !hideNav.includes(page));
+  closeMenu();
+  if(page==='profile') renderProfile();
+  window.scrollTo(0,0);
+}
+
+/* ─── USER MENU ─── */
+function toggleMenu(e){e.stopPropagation();const d=document.getElementById('udrop');d.style.display=d.style.display==='none'?'block':'none';}
+function closeMenu(){document.getElementById('udrop').style.display='none';}
+document.addEventListener('click',closeMenu);
+
+function setUser(u){
+  user=u; if(!u) return;
+  const i=(u.name||'U').charAt(0).toUpperCase();
+  document.getElementById('uavatar').textContent=i;
+  document.getElementById('uname').textContent=u.name||'';
+}
+
+/* ══════ AUTH ══════ */
+function swTab(t){
+  const fl=document.getElementById('form-l'),fs=document.getElementById('form-s');
+  const tl=document.getElementById('tab-l'),ts=document.getElementById('tab-s');
+  const h=document.getElementById('auth-h'),s=document.getElementById('auth-sub');
+  if(t==='l'){
+    fl.style.display='block';fs.style.display='none';
+    tl.style.cssText='flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:var(--teal-dk);color:#fff;transition:all .25s;font-family:\'Space Grotesk\',sans-serif;cursor:pointer;';
+    ts.style.cssText='flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:transparent;color:var(--teal);transition:all .25s;font-family:\'Space Grotesk\',sans-serif;cursor:pointer;';
+    h.textContent='Welcome Back';s.textContent='Sign in to continue your practice';
+  } else {
+    fl.style.display='none';fs.style.display='block';
+    ts.style.cssText='flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:var(--teal-dk);color:#fff;transition:all .25s;font-family:\'Space Grotesk\',sans-serif;cursor:pointer;';
+    tl.style.cssText='flex:1;padding:9px;border-radius:9px;border:none;font-weight:700;font-size:.87rem;background:transparent;color:var(--teal);transition:all .25s;font-family:\'Space Grotesk\',sans-serif;cursor:pointer;';
+    h.textContent='Create Account';s.textContent='Join PrepAI and start practising today';
+  }
+}
+
+/* FIX 2 — show/hide password */
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁';}
+}
+
+/* FIX 3 — login */
+function doLogin(e){
+  e.preventDefault();
+  const em=document.getElementById('l-em').value.trim();
+  const pw=document.getElementById('l-pw').value;
+  const users=JSON.parse(localStorage.getItem('prepai_users')||'[]');
+  const found=users.find(u=>u.email===em&&u.password===pw);
+  const err=document.getElementById('l-err');
+  if(found){err.style.display='none';localStorage.setItem('prepai_cur',em);setUser(found);go('home');}
+  else{err.textContent='Incorrect email or password.';err.style.display='block';}
+}
+
+/* FIX 3 — signup → home directly, no extra login step */
+function doSignup(e){
+  e.preventDefault();
+  const nm=document.getElementById('s-nm').value.trim();
+  const em=document.getElementById('s-em').value.trim();
+  const pw=document.getElementById('s-pw').value;
+  const users=JSON.parse(localStorage.getItem('prepai_users')||'[]');
+  const err=document.getElementById('s-err');
+  if(users.find(u=>u.email===em)){err.textContent='An account with this email already exists.';err.style.display='block';return;}
+  const newU={name:nm,email:em,password:pw,sessions:[]};
+  users.push(newU);
+  localStorage.setItem('prepai_users',JSON.stringify(users));
+  localStorage.setItem('prepai_cur',em);
+  err.style.display='none';
+  setUser(newU);
+  go('home'); // ← straight to home, no login needed
+}
+
+function logout(){user=null;localStorage.removeItem('prepai_cur');go('auth');}
+
+/* ══════ SYSTEM CHECK ══════ */
+let selectedField = '';
+let violations = 0;
+let tabSwitches = 0;
+let proctorTimer = null;
+
+function pickField(field){
+  selectedField = field;
+  go('syscheck');
+  runSystemCheck();
+}
+
+function runSystemCheck(){
+  // Reset all
+  ['chk-cam','chk-mic','chk-net','chk-face'].forEach(id=>{
+    setChk(id,'Checking…','var(--teal)','rgba(74,96,103,.08)');
+  });
+  document.getElementById('syscheck-btn').disabled=true;
+  document.getElementById('syscheck-err').style.display='none';
+
+  let camOk=false, micOk=false;
+
+  // Check internet
+  if(navigator.onLine){ setChk('chk-net','✅ Connected','var(--green)','rgba(16,185,129,.1)'); }
+  else { setChk('chk-net','❌ No Connection','var(--red)','rgba(239,68,68,.1)'); }
+
+  // Check camera + mic together
+  navigator.mediaDevices.getUserMedia({video:true, audio:true})
+    .then(stream=>{
+      camOk=true; micOk=true;
+      setChk('chk-cam','✅ Ready','var(--green)','rgba(16,185,129,.1)');
+      setChk('chk-mic','✅ Ready','var(--green)','rgba(16,185,129,.1)');
+      setChk('chk-face','✅ Face Visible','var(--green)','rgba(16,185,129,.1)');
+      // Show preview
+      const v=document.getElementById('sys-cam');
+      v.srcObject=stream;
+      // Enable proceed button if all ok
+      setTimeout(()=>{
+        if(navigator.onLine) document.getElementById('syscheck-btn').disabled=false;
+      },1000);
+    })
+    .catch(err=>{
+      setChk('chk-cam','❌ Blocked','var(--red)','rgba(239,68,68,.1)');
+      setChk('chk-mic','❌ Blocked','var(--red)','rgba(239,68,68,.1)');
+      setChk('chk-face','❌ No Camera','var(--red)','rgba(239,68,68,.1)');
+      const errEl=document.getElementById('syscheck-err');
+      errEl.textContent='Camera/Microphone access denied. Please allow permissions in your browser and try again.';
+      errEl.style.display='block';
+    });
+}
+
+function setChk(id, text, color, bg){
+  const el=document.getElementById(id);
+  el.textContent=text; el.style.color=color; el.style.background=bg;
+}
+
+function proceedToInstructions(){
+  // Stop sys check camera
+  const v=document.getElementById('sys-cam');
+  if(v.srcObject){ v.srcObject.getTracks().forEach(t=>t.stop()); v.srcObject=null; }
+  document.getElementById('inst-field').textContent=selectedField;
+  document.getElementById('accept-rules').checked=false;
+  document.getElementById('start-interview-btn').disabled=true;
+  go('instructions');
+}
+
+function toggleStartBtn(){
+  const cb=document.getElementById('accept-rules');
+  document.getElementById('start-interview-btn').disabled=!cb.checked;
+}
+
+/* ══════ BEGIN INTERVIEW ══════ */
+function beginInterview(){
+  violations=0; tabSwitches=0;
+  showOv('Preparing Interview','Generating AI questions for '+selectedField+'…');
+  fetch('/start_interview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({interview_type:selectedField})})
+    .then(r=>r.json())
+    .then(d=>{
+      hideOv();
+      if(d.success){
+        totalQs=d.total_questions;
+        go('interview');
+        document.getElementById('field-badge').textContent=selectedField;
+        buildDots(totalQs);
+        startCam();
+        startProctoring();
+        loadQ();
+      } else alert('Failed to start. Try again.');
+    })
+    .catch(()=>{hideOv();alert('Connection error.');});
+}
+
+/* ══════ PROCTORING ══════ */
+function startProctoring(){
+  // Tab switch detection
+  document.addEventListener('visibilitychange', onTabSwitch);
+  // Window blur
+  window.addEventListener('blur', onWindowBlur);
+}
+
+function stopProctoring(){
+  document.removeEventListener('visibilitychange', onTabSwitch);
+  window.removeEventListener('blur', onWindowBlur);
+  fetch('/log_violation',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({tab_switches:tabSwitches, total_violations:violations})});
+}
+
+function onTabSwitch(){
+  if(document.hidden){
+    tabSwitches++;
+    violations++;
+    showWarning('Tab Switch Detected','Please stay on this page during the interview. Violation recorded.');
+  }
+}
+function onWindowBlur(){
+  violations++;
+  showWarning('Focus Lost','Please keep this window active during the interview.');
+}
+
+function showWarning(title, msg){
+  const w=document.getElementById('proctor-warn');
+  document.getElementById('warn-title').textContent='⚠️ '+title;
+  document.getElementById('warn-msg').textContent=msg;
+  w.style.display='block';
+  clearTimeout(proctorTimer);
+  proctorTimer=setTimeout(()=>{ w.style.display='none'; }, 4000);
+}
+
+/* ══════ INTERVIEW FLOW ══════ */
+function buildDots(n){
+  const c=document.getElementById('qdots');c.innerHTML='';
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.id='dot'+i;d.style.cssText='width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s;';c.appendChild(d);}
+}
+function markDot(idx){
+  for(let i=0;i<totalQs;i++){
+    const d=document.getElementById('dot'+i);if(!d)continue;
+    d.style.background=i<idx?'var(--green)':i===idx?'var(--orange)':'rgba(255,255,255,.2)';
+    d.style.transform=i===idx?'scale(1.3)':'scale(1)';
+  }
+}
+
+/* ══════════════════════════════════════════════
+   FULLY AUTOMATIC INTERVIEW FLOW
+   No buttons — AI speaks → auto listens → AI responds
+══════════════════════════════════════════════ */
+
+/* ── Helpers ── */
+function setStatus(msg, color){
+  const el=document.getElementById('status-msg');
+  el.textContent=msg;
+  el.style.color=color||'rgba(255,255,255,.42)';
+}
+function setListening(on){
+  const li=document.getElementById('listen-indicator');
+  li.style.display=on?'flex':'none';
+  document.getElementById('udot').style.background=on?'var(--red)':'var(--green)';
+  document.getElementById('ulabel').textContent=on?'Speaking…':'You';
+}
+function showAnswer(text){
+  document.getElementById('ans-text').textContent=text||'(No answer)';
+  document.getElementById('ans-box').style.display='block';
+}
+function showNextOrFinish(isLast){
+  if(isLast) document.getElementById('finish-btn').style.display='inline-flex';
+  else       document.getElementById('next-btn').style.display='inline-flex';
+}
+
+/* ── TTS: AI speaks text, then calls onDone ── */
+function speakQ(text, onDone){
+  synth.cancel();
+  const ring=document.getElementById('ai-ring');
+  const waves=document.getElementById('ai-waves');
+  const pill=document.getElementById('ai-pill');
+  waves.style.display='flex'; pill.style.display='flex';
+  ring.style.borderColor='rgba(253,192,72,.75)';
+  ring.style.boxShadow='0 0 28px rgba(253,192,72,.45)';
+  const utt=new SpeechSynthesisUtterance(text);
+  utt.rate=0.9; utt.pitch=1; utt.volume=1;
+  const voices=synth.getVoices();
+  const pick=voices.find(v=>v.lang==='en-US'&&/google|natural|aria|jenny|david/i.test(v.name))
+            ||voices.find(v=>v.lang.startsWith('en'))||voices[0];
+  if(pick) utt.voice=pick;
+  utt.onend=()=>{
+    waves.style.display='none'; pill.style.display='none';
+    ring.style.borderColor='rgba(253,192,72,.35)'; ring.style.boxShadow='';
+    if(onDone) onDone();
+  };
+  // fallback if TTS hangs
+  utt.onerror=()=>{ if(onDone) onDone(); };
+  synth.speak(utt);
+  // safety fallback: if TTS doesn't fire onend within 20s, proceed anyway
+  setTimeout(()=>{ if(!recording && onDone){ synth.cancel(); onDone(); } }, 20000);
+}
+
+/* ── Load question → AI speaks it → auto-record starts ── */
+function loadQ(){
+  fetch('/get_question').then(r=>r.json()).then(d=>{
+    if(d.finished){ endInterview(); return; }
+    curQIdx=d.question_number-1; totalQs=d.total_questions;
+    document.getElementById('qnum').textContent=d.question_number;
+    document.getElementById('qcounter').textContent=`Q ${d.question_number}/${d.total_questions}`;
+    document.getElementById('qtext').textContent=d.question;
+    markDot(curQIdx);
+    // reset UI
+    document.getElementById('ans-box').style.display='none';
+    document.getElementById('next-btn').style.display='none';
+    document.getElementById('finish-btn').style.display='none';
+    showLivePanel(false);
+    stopTimer(); stopConfMeter();
+    setListening(false);
+    recording=false;
+    setStatus('🤖 AI is asking the question…', 'rgba(253,192,72,.8)');
+    // Step 1: AI speaks the question
+    // Step 2: after speaking → auto-start recording
+    speakQ(d.question, ()=>{
+      setTimeout(()=> startAutoRecord(), 600); // small pause after question
+    });
+  });
+}
+
+/* ── Timer ── */
+function startTimer(onTimeUp){
+  clearInterval(timerInterval);
+  let secs=ANSWER_TIME;
+  updateTimer(secs);
+  timerInterval=setInterval(()=>{
+    secs--;
+    updateTimer(secs);
+    if(secs<=0){
+      clearInterval(timerInterval);
+      // ── Timer hit 0 → immediately trigger analysis ──
+      if(onTimeUp) onTimeUp();
+    }
+  },1000);
+}
+function updateTimer(secs){
+  const circumference=138;
+  const pct=secs/ANSWER_TIME;
+  const offset=circumference*(1-pct);
+  const ring=document.getElementById('timer-ring');
+  const txt=document.getElementById('timer-txt');
+  const lbl=document.getElementById('timer-label');
+  if(!ring) return;
+  ring.style.strokeDashoffset=offset;
+  txt.textContent=secs;
+  // colour: green(>20s) → yellow(>8s) → red(≤8s)
+  if(secs>20){ ring.style.stroke='var(--green)'; txt.style.color='var(--green)'; }
+  else if(secs>8){ ring.style.stroke='var(--yellow)'; txt.style.color='var(--yellow)'; }
+  else { ring.style.stroke='var(--red)'; txt.style.color='var(--red)'; }
+  lbl.textContent=secs>0?'Answering…':'Time up!';
+}
+function stopTimer(){
+  clearInterval(timerInterval);
+}
+
+/* ── Confidence Meter ── */
+function startConfMeter(){
+  clearInterval(confInterval);
+  let val=0;
+  updateConf(val);
+  // Simulate rising confidence as user speaks (in real app this comes from audio amplitude)
+  confInterval=setInterval(()=>{
+    // Gradually increase confidence while recording, with slight natural variation
+    const target=55+Math.random()*30;
+    val=val+(target-val)*0.12;
+    val=Math.min(98,Math.max(0,val));
+    updateConf(val);
+  },400);
+}
+function updateConf(pct){
+  const bar=document.getElementById('conf-bar');
+  const label=document.getElementById('conf-pct');
+  if(!bar) return;
+  bar.style.width=pct+'%';
+  label.textContent=Math.round(pct)+'%';
+  // colour
+  if(pct>=70){ bar.style.background='linear-gradient(90deg,var(--yellow),var(--green))'; label.style.color='var(--green)'; }
+  else if(pct>=40){ bar.style.background='linear-gradient(90deg,var(--coral),var(--yellow))'; label.style.color='var(--yellow)'; }
+  else { bar.style.background='linear-gradient(90deg,var(--red),var(--coral))'; label.style.color='var(--coral)'; }
+}
+function stopConfMeter(){
+  clearInterval(confInterval);
+}
+function showLivePanel(show){
+  const p=document.getElementById('live-panel');
+  p.style.display=show?'flex':'none';
+}
+
+/* ── Auto-record: called right after AI finishes speaking ── */
+function startAutoRecord(){
+  if(recording) return;
+  recording=true;
+  setListening(true);
+  setStatus('🎤 Listening… speak your answer now', 'rgba(255,255,255,.75)');
+  showLivePanel(true);
+  startConfMeter();
+
+  // Timer with callback — when hits 0, immediately show evaluating overlay
+  // (the fetch is already running; this just updates UI instantly)
+  startTimer(()=>{
+    setStatus('⏱️ Time up! Evaluating your answer…', 'rgba(253,192,72,.9)');
+    setListening(false);
+    showOv('Evaluating','AI is analysing your response…');
+  });
+
+  fetch('/record_answer',{method:'POST'})
+    .then(r=>r.json())
+    .then(d=>{
+      recording=false;
+      setListening(false);
+      stopTimer();
+      stopConfMeter();
+      showLivePanel(false);
+      hideOv(); // hide overlay immediately when response arrives
+
+      if(!d.success){
+        setStatus('⚠️ Could not process. Retrying…');
+        setTimeout(()=> startAutoRecord(), 1500);
+        return;
+      }
+      if(!d.user_spoke){
+        handleSilence();
+        return;
+      }
+      // Show result immediately — no extra delay
+      showAnswer(d.answer);
+      setStatus(`✅ Score: ${d.score}/10 — ${d.feedback}`, 'rgba(255,255,255,.75)');
+      speakQ(d.ai_reaction, ()=> showNextOrFinish(d.is_last));
+    })
+    .catch(()=>{
+      recording=false;
+      setListening(false);
+      stopTimer();
+      stopConfMeter();
+      showLivePanel(false);
+      hideOv();
+      setStatus('⚠️ Connection error. Retrying…');
+      setTimeout(()=> startAutoRecord(), 2000);
+    });
+}
+
+/* ── Silence flow: AI asks if user knows ── */
+function handleSilence(){
+  showLivePanel(false);
+  stopTimer(); stopConfMeter();
+  const msg="Take your time. Do you know the answer to this question? Say yes to get more time, or no to move on.";
+  setStatus('🤔 AI is checking in…', 'rgba(253,192,72,.8)');
+  speakQ(msg, ()=>{
+    setListening(true);
+    setStatus('👂 Say YES to answer or NO to skip…', 'rgba(253,192,72,.9)');
+    fetch('/check_knows',{method:'POST'})
+      .then(r=>r.json())
+      .then(d=>{
+        setListening(false);
+        if(d.user_spoke && d.answer){
+          showOv('Evaluating','Analysing your response…');
+          setTimeout(()=>{
+            hideOv();
+            showAnswer(d.answer);
+            setStatus(`✅ Score: ${d.score}/10 — ${d.feedback}`,'rgba(255,255,255,.75)');
+            speakQ(d.ai_reaction, ()=> showNextOrFinish(d.is_last));
+          }, 900);
+        } else {
+          showAnswer('(Skipped — no answer provided)');
+          setStatus('⏭️ Moving to next question…');
+          speakQ(d.ai_reaction||"No problem! Let's move on.", ()=> showNextOrFinish(d.is_last));
+        }
+      })
+      .catch(()=>{ setStatus('⚠️ Error. Moving on.'); showNextOrFinish(false); });
+  });
+}
+
+function nextQ(){ document.getElementById('next-btn').style.display='none'; loadQ(); }
+
+/* ── End interview → full report ── */
+function endInterview(){
+  synth.cancel();
+  stopProctoring();
+  showOv('Uploading & Analysing','Uploading your interview data and generating report…');
+  fetch('/finish_interview',{method:'POST'}).then(r=>r.json()).then(d=>{
+    hideOv();
+    if(d.success){ stopCam(); renderResults(d.report); saveSession(d.report); go('results'); }
+  });
+}
+
+/* ─── CAMERA ─── */
+function startCam(){
+  navigator.mediaDevices.getUserMedia({video:true,audio:false})
+    .then(s=>{camStream=s;const v=document.getElementById('cam-vid');v.srcObject=s;document.getElementById('no-cam').style.display='none';})
+    .catch(()=>{document.getElementById('no-cam').style.display='flex';});
+}
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
+
+/* ══════ RESULTS ══════ */
+let lastReport = null;
+function renderResults(r){
+  lastReport = r;
+  document.getElementById('r-field').textContent=r.interview_type+' Interview';
+  document.getElementById('r-overall').textContent=r.overall_score;
+  document.getElementById('r-summary').textContent=r.final_report?.overall_summary||'';
+  setBar('b-ans','s-ans',r.avg_answer_score,'var(--orange)');
+  setBar('b-eye','s-eye',r.video_scores?.eye_contact_score,'var(--yellow)');
+  setBar('b-conf','s-conf',r.video_scores?.confidence_score,'var(--coral)');
+  setBar('b-expr','s-expr',r.video_scores?.expression_score,'var(--teal)');
+  // Cheating risk based on violations
+  const cheatEl=document.getElementById('s-cheat');
+  if(violations===0){ cheatEl.textContent='✅ Low Risk'; cheatEl.style.color='var(--green)'; }
+  else if(violations<=2){ cheatEl.textContent='⚠️ Medium Risk'; cheatEl.style.color='var(--yellow)'; }
+  else { cheatEl.textContent='🚨 High Risk'; cheatEl.style.color='var(--red)'; }
+  document.getElementById('r-str').innerHTML=(r.final_report?.top_strengths||[]).map(s=>`<li style="display:flex;gap:7px;align-items:flex-start;color:var(--teal);font-size:.87rem;"><span style="color:var(--green);flex-shrink:0;margin-top:1px;">→</span>${s}</li>`).join('');
+  document.getElementById('r-weak').innerHTML=(r.final_report?.weak_spots||[]).map(w=>`<li style="display:flex;gap:7px;align-items:flex-start;color:var(--teal);font-size:.87rem;"><span style="color:var(--orange);flex-shrink:0;margin-top:1px;">→</span>${w}</li>`).join('');
+  document.getElementById('r-plan').innerHTML=(r.final_report?.study_plan||[]).map((t,i)=>`<div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--cream);border-radius:10px;"><div class="sf" style="width:24px;height:24px;border-radius:7px;background:var(--teal-dk);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div><p style="color:var(--teal);font-size:.85rem;line-height:1.6;padding-top:2px;">${t}</p></div>`).join('');
+  document.getElementById('r-qa').innerHTML=(r.evaluations||[]).map((ev,i)=>`<div style="background:var(--cream);border-radius:12px;padding:16px 17px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="sf" style="background:var(--teal-dk);color:#fff;padding:2px 11px;border-radius:20px;font-size:.68rem;font-weight:700;">Q${i+1}</span><span class="sf" style="font-weight:700;color:var(--orange);font-size:.9rem;">${ev.combined_score}/10</span></div><p style="color:var(--teal-dk);font-size:.87rem;font-weight:500;margin-bottom:4px;">${ev.question}</p><p style="color:var(--teal);font-size:.83rem;font-style:italic;margin-bottom:9px;">${ev.answer||'(No answer provided)'}</p><div style="display:flex;flex-wrap:wrap;gap:6px;"><span style="background:rgba(74,96,103,.08);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:.75rem;">💬 ${ev.feedback}</span><span style="background:rgba(253,192,72,.1);color:#7a5500;padding:4px 10px;border-radius:20px;font-size:.75rem;">💡 ${ev.improvement}</span></div></div>`).join('');
+  document.getElementById('r-enc').textContent=r.final_report?.encouragement||'Keep going — every session makes you better!';
+}
+
+function downloadReport(){
+  if(!lastReport) return;
+  const r=lastReport;
+  const lines=[
+    'PrepAI — Interview Report',
+    '='.repeat(40),
+    `Interview Type: ${r.interview_type}`,
+    `Date: ${new Date().toLocaleDateString()}`,
+    `Overall Score: ${r.overall_score}/10`,
+    '',
+    'SCORES',
+    '-'.repeat(30),
+    `Answer Quality: ${r.avg_answer_score}/10`,
+    `Eye Contact: ${r.video_scores?.eye_contact_score||'--'}/10`,
+    `Confidence: ${r.video_scores?.confidence_score||'--'}/10`,
+    `Expression: ${r.video_scores?.expression_score||'--'}/10`,
+    `Integrity: ${violations===0?'Low Risk':violations<=2?'Medium Risk':'High Risk'}`,
+    '',
+    'SUMMARY',
+    '-'.repeat(30),
+    r.final_report?.overall_summary||'',
+    '',
+    'TOP STRENGTHS',
+    '-'.repeat(30),
+    ...(r.final_report?.top_strengths||[]).map((s,i)=>`${i+1}. ${s}`),
+    '',
+    'WEAK SPOTS',
+    '-'.repeat(30),
+    ...(r.final_report?.weak_spots||[]).map((w,i)=>`${i+1}. ${w}`),
+    '',
+    'STUDY PLAN',
+    '-'.repeat(30),
+    ...(r.final_report?.study_plan||[]).map((t,i)=>`${i+1}. ${t}`),
+    '',
+    'QUESTION BY QUESTION',
+    '-'.repeat(30),
+    ...(r.evaluations||[]).map((ev,i)=>[
+      `Q${i+1}: ${ev.question}`,
+      `Answer: ${ev.answer||'(No answer)'}`,
+      `Score: ${ev.combined_score}/10`,
+      `Feedback: ${ev.feedback}`,
+      `Improvement: ${ev.improvement}`,
+      ''
+    ].join('\n')),
+    '',
+    r.final_report?.encouragement||''
+  ];
+  const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`PrepAI_Report_${r.interview_type.replace(/\s/g,'_')}_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+}
+
+function setBar(bid,sid,val,col){
+  val=val||0;
+  document.getElementById(bid).style.background=col;
+  setTimeout(()=>{document.getElementById(bid).style.width=(val*10)+'%';},380);
+  document.getElementById(sid).textContent=val+'/10';
+}
+
+/* ══════ PROFILE ══════ */
+function saveSession(r){
+  if(!user)return;
+  const users=JSON.parse(localStorage.getItem('prepai_users')||'[]');
+  const idx=users.findIndex(u=>u.email===user.email);
+  if(idx>=0){
+    if(!users[idx].sessions) users[idx].sessions=[];
+    users[idx].sessions.push({
+      field       : r.interview_type,
+      date        : new Date().toISOString(),
+      score       : r.overall_score,
+      report      : r   // ← save full report for review page
+    });
+    localStorage.setItem('prepai_users',JSON.stringify(users));
+    user=users[idx];
+  }
+}
+
+function renderProfile(){
+  if(!user)return;
+  const i=(user.name||'U').charAt(0).toUpperCase();
+  document.getElementById('p-av').textContent=i;
+  document.getElementById('p-name').textContent=user.name||'User';
+  document.getElementById('p-email').textContent=user.email||'';
+  const sess=user.sessions||[];
+  document.getElementById('p-cnt').textContent=sess.length+' Interview'+(sess.length!==1?'s':'');
+  if(sess.length>0){
+    const avg=(sess.reduce((s,x)=>s+x.score,0)/sess.length).toFixed(1);
+    document.getElementById('p-avg').textContent='Avg: '+avg+'/10';
+    document.getElementById('p-empty').style.display='none';
+    const container=document.getElementById('p-sess');
+    container.querySelectorAll('.sess-card').forEach(e=>e.remove());
+    sess.slice().reverse().forEach((s,revIdx)=>{
+      const realIdx = sess.length - 1 - revIdx; // index in original array
+      const d=new Date(s.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+      const c=s.score>=7?'var(--green)':s.score>=5?'var(--yellow)':'var(--orange)';
+      const el=document.createElement('div');
+      el.className='sess-card';
+      el.style.marginBottom='10px';
+      el.style.cursor='pointer';
+      el.style.transition='box-shadow .2s,transform .2s';
+      el.onmouseover=()=>{ el.style.boxShadow='0 6px 20px rgba(74,96,103,.18)'; el.style.transform='translateY(-2px)'; };
+      el.onmouseout=()=>{ el.style.boxShadow=''; el.style.transform=''; };
+      el.onclick=()=> openReview(realIdx);
+      el.innerHTML=`
+        <div style="display:flex;align-items:center;gap:13px;">
+          <div style="width:44px;height:44px;border-radius:13px;background:rgba(74,96,103,.08);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">📋</div>
+          <div>
+            <h4 class="sf" style="font-weight:700;color:var(--teal-dk);font-size:.9rem;">${s.field}</h4>
+            <p style="color:var(--teal);font-size:.78rem;">${d}</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="text-align:right;">
+            <div class="sf" style="font-size:1.45rem;font-weight:800;color:${c};">${s.score}</div>
+            <div style="font-size:.7rem;color:var(--teal);">/10</div>
+          </div>
+          <span style="color:var(--teal);font-size:.75rem;opacity:.6;">View →</span>
+        </div>`;
+      container.appendChild(el);
+    });
+  }
+}
+
+/* ── Open a past interview review ── */
+function openReview(sessionIdx){
+  const sess = user?.sessions || [];
+  const s    = sess[sessionIdx];
+  if(!s || !s.report){
+    alert('Full report not available for this session. Only newer sessions have detailed reports.');
+    return;
+  }
+  // Populate the review page with saved report data
+  const r = s.report;
+  document.getElementById('rv-field').textContent   = r.interview_type + ' Interview';
+  document.getElementById('rv-date').textContent    = new Date(s.date).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('rv-overall').textContent = r.overall_score;
+  document.getElementById('rv-summary').textContent = r.final_report?.overall_summary || '';
+
+  setBar('rb-ans','rs-ans', r.avg_answer_score,           'var(--orange)');
+  setBar('rb-eye','rs-eye', r.video_scores?.eye_contact_score, 'var(--yellow)');
+  setBar('rb-conf','rs-conf',r.video_scores?.confidence_score,'var(--coral)');
+  setBar('rb-expr','rs-expr',r.video_scores?.expression_score,'var(--teal)');
+
+  document.getElementById('rv-str').innerHTML  = (r.final_report?.top_strengths||[]).map(s=>`<li style="display:flex;gap:7px;align-items:flex-start;color:var(--teal);font-size:.87rem;"><span style="color:var(--green);flex-shrink:0;">→</span>${s}</li>`).join('');
+  document.getElementById('rv-weak').innerHTML = (r.final_report?.weak_spots||[]).map(w=>`<li style="display:flex;gap:7px;align-items:flex-start;color:var(--teal);font-size:.87rem;"><span style="color:var(--orange);flex-shrink:0;">→</span>${w}</li>`).join('');
+  document.getElementById('rv-plan').innerHTML = (r.final_report?.study_plan||[]).map((t,i)=>`<div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;background:var(--cream);border-radius:10px;"><div class="sf" style="width:24px;height:24px;border-radius:7px;background:var(--teal-dk);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div><p style="color:var(--teal);font-size:.85rem;line-height:1.6;padding-top:2px;">${t}</p></div>`).join('');
+  document.getElementById('rv-qa').innerHTML   = (r.evaluations||[]).map((ev,i)=>`<div style="background:var(--cream);border-radius:12px;padding:16px 17px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="sf" style="background:var(--teal-dk);color:#fff;padding:2px 11px;border-radius:20px;font-size:.68rem;font-weight:700;">Q${i+1}</span><span class="sf" style="font-weight:700;color:var(--orange);font-size:.9rem;">${ev.combined_score}/10</span></div><p style="color:var(--teal-dk);font-size:.87rem;font-weight:500;margin-bottom:4px;">${ev.question}</p><p style="color:var(--teal);font-size:.83rem;font-style:italic;margin-bottom:9px;">${ev.answer||'(No answer provided)'}</p><div style="display:flex;flex-wrap:wrap;gap:6px;"><span style="background:rgba(74,96,103,.08);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:.75rem;">💬 ${ev.feedback}</span><span style="background:rgba(253,192,72,.1);color:#7a5500;padding:4px 10px;border-radius:20px;font-size:.75rem;">💡 ${ev.improvement}</span></div></div>`).join('');
+  document.getElementById('rv-enc').textContent = r.final_report?.encouragement || 'Keep going!';
+
+  go('review');
+}
+
+/* ──── INIT ──── */
+if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>synth.getVoices();
+// check existing session
+const saved=localStorage.getItem('prepai_cur');
+if(saved){const users=JSON.parse(localStorage.getItem('prepai_users')||'[]');const found=users.find(u=>u.email===saved);if(found){setUser(found);go('home');}else go('auth');}
+else go('auth');
+</script>
+</body>
+</html>

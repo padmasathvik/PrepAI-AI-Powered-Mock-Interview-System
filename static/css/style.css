@@ -1,0 +1,641 @@
+/* General Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    color: white;
+    padding: 40px 20px;
+}
+
+.header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* Features Section */
+.features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.feature-card {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    color: white;
+    backdrop-filter: blur(10px);
+}
+
+.feature-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.feature-card h3 {
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.feature-card p {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+/* Selection Card */
+.selection-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.selection-card h2 {
+    font-size: 1.8rem;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.selection-card p {
+    color: #666;
+    margin-bottom: 30px;
+}
+
+/* Interview Types */
+.interview-types {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.type-card {
+    border: 2px solid #e0e0e0;
+    border-radius: 15px;
+    padding: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.type-card:hover {
+    border-color: #667eea;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(102,126,234,0.2);
+}
+
+.type-card.selected {
+    border-color: #667eea;
+    background: linear-gradient(135deg, #667eea20, #764ba220);
+}
+
+.type-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.type-card h3 {
+    color: #333;
+    font-size: 1rem;
+}
+
+/* Selected Type */
+.selected-type {
+    margin-top: 20px;
+}
+
+.selected-type p {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+/* Buttons */
+.start-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102,126,234,0.4);
+}
+
+/* Interview Card */
+.interview-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+}
+
+/* Progress Bar */
+.progress-bar {
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    height: 8px;
+    margin: 15px auto;
+    max-width: 400px;
+}
+
+.progress-fill {
+    background: white;
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 20%;
+}
+
+/* Question Section */
+.question-section {
+    margin-bottom: 30px;
+}
+
+.question-badge {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.question-section h2 {
+    font-size: 1.4rem;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Status Boxes */
+.status-box {
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.status-box span {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.status-box p {
+    font-size: 1rem;
+}
+
+.idle {
+    background: #f8f9fa;
+    color: #666;
+}
+
+.recording {
+    background: #fff5f5;
+    color: #e53e3e;
+    border: 2px solid #fed7d7;
+}
+
+.processing {
+    background: #f0fff4;
+    color: #38a169;
+    border: 2px solid #c6f6d5;
+}
+
+.timer {
+    font-size: 1.5rem !important;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+/* Pulse animation */
+.pulse {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.3; }
+    100% { opacity: 1; }
+}
+
+/* Answer Section */
+.answer-section {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.answer-section h3 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.answer-section p {
+    color: #555;
+    line-height: 1.6;
+}
+
+.score-display {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.score-circle {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.score-circle small {
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+.score-feedback p {
+    color: #555;
+    font-size: 0.95rem;
+}
+
+/* Record Button */
+.record-btn {
+    background: linear-gradient(135deg, #e53e3e, #c53030);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.record-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(229,62,62,0.4);
+}
+
+.record-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.next-btn {
+    background: linear-gradient(135deg, #38a169, #2f855a);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(56,161,105,0.4);
+}
+
+.finish-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.finish-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102,126,234,0.4);
+}
+
+/* Tips Card */
+.tips-card {
+    background: rgba(255,255,255,0.15);
+    border-radius: 15px;
+    padding: 20px;
+    color: white;
+    backdrop-filter: blur(10px);
+}
+
+.tips-card h3 {
+    margin-bottom: 10px;
+}
+
+.tips-card ul {
+    list-style: none;
+    padding: 0;
+}
+
+.tips-card ul li {
+    padding: 5px 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.tips-card ul li::before {
+    content: "✓ ";
+    color: #68d391;
+}
+
+/* Report Page */
+.overall-score-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.big-score-circle {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.big-score-circle small {
+    font-size: 1rem;
+    opacity: 0.8;
+}
+
+.overall-details h2 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.overall-details p {
+    color: #666;
+    line-height: 1.6;
+}
+
+/* Scores Grid */
+.scores-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.score-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.score-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.score-card h3 {
+    color: #333;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.score-bar {
+    background: #e0e0e0;
+    border-radius: 10px;
+    height: 8px;
+    margin-bottom: 8px;
+}
+
+.score-bar-fill {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    height: 100%;
+    border-radius: 10px;
+}
+
+.score-card p {
+    color: #667eea;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+/* Feedback Grid */
+.feedback-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.strengths-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    border-left: 5px solid #38a169;
+}
+
+.weaknesses-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    border-left: 5px solid #e53e3e;
+}
+
+.strengths-card h2,
+.weaknesses-card h2 {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.strengths-card ul,
+.weaknesses-card ul {
+    list-style: none;
+    padding: 0;
+}
+
+.strengths-card ul li,
+.weaknesses-card ul li {
+    padding: 8px 0;
+    color: #555;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.95rem;
+}
+
+/* Study Plan */
+.study-plan-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.study-plan-card h2 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.study-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.study-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.step-number {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.study-step p {
+    color: #555;
+    line-height: 1.6;
+    padding-top: 5px;
+}
+
+/* Breakdown Card */
+.breakdown-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.breakdown-card h2 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.evaluation-item {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.eval-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.eval-number {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+.eval-score {
+    color: #667eea;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.eval-question,
+.eval-answer,
+.eval-feedback,
+.eval-improvement {
+    color: #555;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+/* Encouragement Card */
+.encouragement-card {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 20px;
+    color: white;
+}
+
+.encouragement-card h2 {
+    font-size: 1.3rem;
+}
+
+/* Report Buttons */
+.report-buttons {
+    text-align: center;
+    margin-bottom: 40px;
+}
